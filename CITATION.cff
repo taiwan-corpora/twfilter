@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+title: "twfilter: Taiwan Mandarin variety identification"
+message: "If you use this software or its reference tables, please cite it."
+type: software
+authors:
+  - family-names: Patin
+    given-names: Den
+    email: hi@dpat.in
+    orcid: "https://orcid.org/0009-0009-6496-382X"
+repository-code: "https://github.com/taiwan-corpora/twfilter"
+url: "https://huggingface.co/datasets/taiwan-corpora/twfilter-tables"
+abstract: >-
+  Provenance analysis for traditional-script Chinese text. Decides whether a span is Taiwan
+  Mandarin (cmn-Hant-TW) rather than Hong Kong Cantonese, Macau or Singapore usage, or
+  mainland text converted from simplified characters, and reports the evidence for every
+  decision. Character inventory from the 教育部 standard charts; lexical detectors graded by
+  attestation against a native reference corpus of 11.9 M characters.
+keywords:
+  - Taiwan Mandarin
+  - language variety identification
+  - corpus linguistics
+  - orthography
+  - Chinese
+license: MIT
+version: 0.1.0
+date-released: "2026-08-01"
