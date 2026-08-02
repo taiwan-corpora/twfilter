@@ -1,5 +1,8 @@
 # twfilter
 
+[![Gem](https://img.shields.io/gem/v/twfilter)](https://rubygems.org/gems/twfilter)
+[![DOI](https://zenodo.org/badge/1320326341.svg)](https://doi.org/10.5281/zenodo.21761465)
+
 Provenance analysis for Chinese text: is this span Taiwan Mandarin (臺灣華語), and if not,
 on what evidence. Pure Ruby, no runtime dependencies, no native extensions, no network,
 deterministic output.
@@ -347,6 +350,25 @@ bundle exec rake tables   # regenerate the tables and their manifest
 ```
 
 Specs require no data, no network and no credentials.
+
+## Citation
+
+```bibtex
+@software{patin_twfilter,
+  title     = {twfilter: Taiwan Mandarin variety identification},
+  author    = {Patin, Den},
+  year      = {2026},
+  version   = {0.1.0},
+  doi       = {10.5281/zenodo.21761465},
+  publisher = {Zenodo},
+  url       = {https://github.com/taiwan-corpora/twfilter}
+}
+```
+
+`10.5281/zenodo.21761465` is the concept DOI and always resolves to the latest release; cite
+`10.5281/zenodo.21761466` when the exact version matters. The reference tables are published
+separately as
+[taiwan-corpora/twfilter-tables](https://huggingface.co/datasets/taiwan-corpora/twfilter-tables).
 
 ## License
 

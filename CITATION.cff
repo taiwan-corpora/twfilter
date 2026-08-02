@@ -7,7 +7,16 @@ authors:
     given-names: Den
     email: hi@dpat.in
     orcid: "https://orcid.org/0009-0009-6496-382X"
+doi: "10.5281/zenodo.21761465"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.21761465"
+    description: Concept DOI, always resolving to the latest version
+  - type: doi
+    value: "10.5281/zenodo.21761466"
+    description: Version DOI for release 0.1.0
 repository-code: "https://github.com/taiwan-corpora/twfilter"
+repository-artifact: "https://rubygems.org/gems/twfilter"
 url: "https://huggingface.co/datasets/taiwan-corpora/twfilter-tables"
 abstract: >-
   Provenance analysis for traditional-script Chinese text. Decides whether a span is Taiwan
