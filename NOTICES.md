@@ -1,0 +1,93 @@
+# Notices
+
+The code in this gem is MIT. The reference tables under `lib/twfilter/data/` are not all
+mine. This file records the provenance and terms of each. **Every table may be used in
+commercial products**, subject to the attribution stated below.
+
+## Table provenance
+
+| Table | Source | Terms |
+| --- | --- | --- |
+| `moe_common.txt`, `moe_secondary.txt`, `moe_rare.txt` | 全字庫 CNS 11643, field `CNS_source`, entries marked 常用國字標準字體表 / 次常用國字標準字體表 / 罕用字體表 | OGDL v1.0 |
+| `moe_exception.txt` | Characters occurring as headwords in the MOE dictionaries but in none of the three charts | Factual inventory; see below |
+| `simplified_only.txt` | Computed from OpenCC `STCharacters` ∖ `TSCharacters` | Apache-2.0 |
+| `mainland_hard.tsv`, `mainland_soft.tsv` | Candidate pairs from OpenCC `TWPhrases` and from hand curation; retention and banding computed by me | Apache-2.0 |
+| all other tables | Authored by me | MIT |
+
+## OGDL v1.0 — 政府資料開放授權條款 第1版
+
+Applies to the three character charts, obtained from 全字庫 (數位發展部), which offers its
+data under OGDL v1.0 or SIL OFL 1.1 at the user's option. I take OGDL v1.0.
+
+Grants: unrestricted use, reproduction, adaptation, distribution and public transmission,
+including for commercial purposes and in derivative products, worldwide and without time
+limit.
+
+Requires: attribution (註明出處). **Failure to attribute voids the grant ab initio.**
+
+Attribution string:
+
+```text
+數位發展部，CNS11643中文標準交換碼全字庫網站
+```
+
+## Apache-2.0 — OpenCC
+
+Applies to `simplified_only.txt` and to the candidate pairs behind `mainland_hard.tsv` and
+`mainland_soft.tsv`. Full text in `licenses/APACHE-2.0.txt` (§4(a)). OpenCC ships no NOTICE
+file, so §4(d) does not apply.
+
+Per §4(b), the derived files are **modified**:
+
+- `simplified_only.txt` is a set difference over two OpenCC conversion tables, further
+  reduced by 16 forms standard in Taiwan. It is not an OpenCC table and does not convert.
+- `mainland_hard.tsv` and `mainland_soft.tsv` retain 187 of 780 candidate pairs. Retention,
+  banding and the attestation counts are mine. The excluded 593 are excluded because
+  `TWPhrases` is an orthographic mapping, not a provenance signal.
+
+Attribution string:
+
+```text
+OpenCC — https://github.com/BYVoid/OpenCC, Apache License 2.0
+```
+
+## MOE dictionaries — CC BY-ND 3.0 TW
+
+`moe_exception.txt` lists 12 characters found as dictionary headwords. A character
+inventory states which characters occur; it reproduces no definition, no example and no
+expression, and is therefore neither a copy nor an adaptation of the dictionaries. Taiwan
+著作權法 art. 9(1)(3) excludes 通用之符號 and 表格 from protection for want of creativity.
+
+Attribution is given regardless:
+
+```text
+中華民國教育部《重編國語辭典修訂本》《國語辭典簡編本》
+```
+
+The ND term restricts distribution of adaptations. No dictionary text is shipped here, so
+the term is not engaged. Consumers who ship dictionary *content* must satisfy it
+themselves.
+
+## My own tables
+
+`variants_used_in_taiwan.txt`, `converted_orthography.txt`, `cantonese.txt`, `wenyan.txt`,
+`mainland_exceptions.tsv`, `regional_hard.tsv`, `foreign_topics.txt`, `taiwan_markers.txt`,
+`taiwan_lexicon.txt`, `taiwan_particles.txt`, `taiwan_grammar.txt`, `erhua_headed.txt`,
+`erhua_tailed.txt` — MIT, same as the code.
+
+These are word lists. Individual words are not copyrightable; the selection and arrangement
+are mine and are released under MIT.
+
+## What a consumer must do
+
+Shipping this gem in a commercial product requires reproducing two attribution strings —
+全字庫 and OpenCC — somewhere a user can reach, and including `licenses/APACHE-2.0.txt`.
+`NOTICES.md` satisfies both if shipped as is.
+
+Nothing here restricts commercial use, field of endeavour, or the license of the work you
+build. No table carries a NonCommercial, ShareAlike or copyleft term.
+
+## Downstream output
+
+Verdicts, findings and counts produced by this gem are yours. They are measurements over
+your input, not derivatives of these tables.

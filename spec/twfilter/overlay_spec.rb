@@ -1,0 +1,123 @@
+# frozen_string_literal: true
+
+RSpec.describe "table sources" do
+  around do |example|
+    Dir.mktmpdir { |directory|
+      @overlay = Pathname(directory)
+      example.run
+    }
+  ensure
+    TWFilter::Tables.overlay = nil
+    TWFilter::Tables.dir = nil
+  end
+
+  def write(name, *rows) = @overlay.join(name).write("#{rows.join("\n")}\n")
+
+  describe "the bundled copy" do
+    it "is the default and is restored by assigning nil" do
+      expect(TWFilter::Tables.dir).to(eq(TWFilter::Tables::BUNDLED))
+      expect(TWFilter::Tables.overlay).to(be_nil)
+    end
+  end
+
+  describe "a replacement directory" do
+    it "supplants the bundled tables entirely" do
+      write("wenyan.txt", "矣")
+      TWFilter::Tables.dir = @overlay
+
+      expect(TWFilter::Tables.rows("wenyan.txt")).to(eq(["矣"]))
+    end
+
+    it "raises for a table it does not provide" do
+      TWFilter::Tables.dir = @overlay
+
+      expect { TWFilter::Tables.rows("wenyan.txt") }.to(raise_error(TWFilter::MissingTableError, /wenyan/))
+    end
+  end
+
+  describe "an overlay" do
+    it "adds rows without touching the bundled copy" do
+      write("cantonese.add.txt", "冧")
+      before = TWFilter::Tables.rows("cantonese.txt").length
+      TWFilter::Tables.overlay = @overlay
+
+      expect(TWFilter::Tables.rows("cantonese.txt")).to(include("冧"))
+      expect(TWFilter::Tables.rows("cantonese.txt").length).to(eq(before + 1))
+    end
+
+    it "removes rows by key" do
+      write("foreign_topics.remove.txt", "北京")
+      TWFilter::Tables.overlay = @overlay
+
+      expect(TWFilter::Tables.rows("foreign_topics.txt")).not_to(include("北京"))
+    end
+
+    it "removes a keyed pair by its first field alone" do
+      write("mainland_hard.remove.tsv", "信息")
+      TWFilter::Tables.overlay = @overlay
+
+      expect(TWFilter::Checks::Lexicon.hard_terms).not_to(have_key("信息"))
+    end
+
+    it "replaces a whole table when the name carries no suffix" do
+      write("wenyan.txt", "哉")
+      TWFilter::Tables.overlay = @overlay
+
+      expect(TWFilter::Tables.rows("wenyan.txt")).to(eq(["哉"]))
+    end
+
+    it "changes the verdict, not merely the table" do
+      expect(TWFilter).to(be_keep("這個活動的贊助商是一家大公司。"))
+
+      write("mainland_hard.add.tsv", "贊助商\t贊助廠商")
+      TWFilter::Tables.overlay = @overlay
+
+      expect(TWFilter).not_to(be_keep("這個活動的贊助商是一家大公司。"))
+      expect(TWFilter.examine("這個活動的贊助商是一家大公司。").reasons).to(
+        include("mainland: 贊助商")
+      )
+    end
+
+    it "is reported by provenance, with a digest that differs from the bundled one" do
+      bundled = TWFilter.provenance
+
+      write("cantonese.add.txt", "冧")
+      TWFilter::Tables.overlay = @overlay
+      extended = TWFilter.provenance
+
+      expect(bundled[:overlay]).to(be_nil)
+      expect(extended[:overlay]).to(eq(@overlay.to_s))
+      expect(extended[:digest]).not_to(eq(bundled[:digest]))
+    end
+  end
+
+  describe "validation" do
+    it "rejects a character table whose rows are not single Han characters" do
+      write("wenyan.txt", "矣哉")
+      TWFilter::Tables.dir = @overlay
+
+      expect { TWFilter::Tables.rows("wenyan.txt") }.to(raise_error(TWFilter::InvalidTableError, /chars.*矣哉/))
+    end
+
+    it "rejects a pair table whose rows carry a single field" do
+      write("mainland_hard.add.tsv", "信息")
+      TWFilter::Tables.overlay = @overlay
+
+      expect { TWFilter::Tables.rows("mainland_hard.tsv") }.to(raise_error(TWFilter::InvalidTableError, /pairs/))
+    end
+
+    it "rejects a term table whose rows carry tabs" do
+      write("foreign_topics.add.txt", "北京\t首都")
+      TWFilter::Tables.overlay = @overlay
+
+      expect { TWFilter::Tables.rows("foreign_topics.txt") }.to(raise_error(TWFilter::InvalidTableError, /terms/))
+    end
+
+    it "accepts a table name it does not know, treating it as terms" do
+      write("house_style.txt", "自訂用語")
+      TWFilter::Tables.overlay = @overlay
+
+      expect(TWFilter::Tables.rows("house_style.txt")).to(eq(["自訂用語"]))
+    end
+  end
+end

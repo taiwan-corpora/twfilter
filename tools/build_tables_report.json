@@ -1,0 +1,33 @@
+{
+  "reference_sources": [
+    "moj_law",
+    "ntpc_press",
+    "moe_concised",
+    "ly_gov",
+    "naer_tbcl",
+    "common_voice",
+    "ptt_gossip",
+    "vocus_prose",
+    "tte_news"
+  ],
+  "reference_characters": 12280336,
+  "min_dominance": 20,
+  "pairs_examined": 799,
+  "mainland_hard": 168,
+  "mainland_soft": 36,
+  "mainland_rejected": 595,
+  "prc_topics_kept": 60,
+  "prc_topics_rejected": [
+    "供給側",
+    "內卷",
+    "公安局",
+    "國家主席",
+    "微博",
+    "抖音",
+    "拉薩",
+    "派出所",
+    "福州",
+    "躺平",
+    "銀川"
+  ]
+}

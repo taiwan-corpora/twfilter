@@ -1,0 +1,85 @@
+{
+  "version": "0.1.0",
+  "tables": {
+    "cantonese.txt": {
+      "rows": 17,
+      "sha256": "3f37b31e98f167cf860ab4068cdf0eaebb7702afccb8b3701dec72cf7223dc2f"
+    },
+    "converted_orthography.txt": {
+      "rows": 14,
+      "sha256": "073f87fffb5922f45a2b1af40deca536dddafc502cc73a87b05846d29b0ecc6d"
+    },
+    "erhua_headed.txt": {
+      "rows": 14,
+      "sha256": "0163fdff14363f3479a072c54a411f37ff3533b7835e3aa6133cc9b56fdf7364"
+    },
+    "erhua_tailed.txt": {
+      "rows": 36,
+      "sha256": "ef0bede84353fa8f555a9ca74ba7bad0b9647622f33b9694bd6ad61d51fb8e14"
+    },
+    "foreign_topics.txt": {
+      "rows": 80,
+      "sha256": "d1685884afd1aafb5c7be07e222fedbd3a4ca1ccf3d96754dae90fdcb32a472f"
+    },
+    "mainland_exceptions.tsv": {
+      "rows": 6,
+      "sha256": "647077330116c176dd0aaa983254fbee2129d68da7fe5dffdc5d72c4e5f26bcc"
+    },
+    "mainland_hard.tsv": {
+      "rows": 149,
+      "sha256": "11c8c4219b1f5c578b33183eeb93992f932d9ba47ce8ab6d7aea15089468cc69"
+    },
+    "mainland_soft.tsv": {
+      "rows": 38,
+      "sha256": "1435fc2814454e2675fc4f76528abfa448a18e7e223254bad66ac73b409a2a18"
+    },
+    "moe_common.txt": {
+      "rows": 4808,
+      "sha256": "1e052f87442c6fd97f12c23e1b966e8beb9222802539943409c8b12778104fcb"
+    },
+    "moe_exception.txt": {
+      "rows": 12,
+      "sha256": "9f9e62c0949845e6925c400b75d887a40b8bb0a6ef5e0d9596674033c4ba06fe"
+    },
+    "moe_rare.txt": {
+      "rows": 18356,
+      "sha256": "1c977e350b1f05edbaf416e55101308e18f5094f5a0dcbdd226985645ee0e34c"
+    },
+    "moe_secondary.txt": {
+      "rows": 6343,
+      "sha256": "b57bce3314a4cdde1d8ac3de18f3a65e3319583b0dab9a35ad2c9f1da2d563ef"
+    },
+    "regional_hard.tsv": {
+      "rows": 19,
+      "sha256": "ab27602d5c653b048150f09359d3981d49c28c2cfb19fa6246409b65270b224f"
+    },
+    "simplified_only.txt": {
+      "rows": 3785,
+      "sha256": "3fe3435085f1a30635a209e47c248737a02c12a4fe555dd6a5e79932ab477868"
+    },
+    "taiwan_grammar.txt": {
+      "rows": 20,
+      "sha256": "75883c2ea49680a5742d9e96d4a957389b5ec7d4230ee5c999f3736e7907a04f"
+    },
+    "taiwan_lexicon.txt": {
+      "rows": 51,
+      "sha256": "2660534604ee7c3116c9ccf0ca2a18b50dc4187bd33703c84ed9598877195dad"
+    },
+    "taiwan_markers.txt": {
+      "rows": 66,
+      "sha256": "ba5f9207bc921bfac3f77cb5f8743fd4e7ae013da222df4a66390eaf7e1a3cef"
+    },
+    "taiwan_particles.txt": {
+      "rows": 7,
+      "sha256": "5b67a3e12d0f90b05ec888188258749e2841b81ee3dc495084eefebfe4324eb2"
+    },
+    "variants_used_in_taiwan.txt": {
+      "rows": 16,
+      "sha256": "17ddc25d887834f44faa1173c61219066b708849cd56bdaa30d4be4f2d5fc9a9"
+    },
+    "wenyan.txt": {
+      "rows": 4,
+      "sha256": "6e554eab92ef5eabaa51958c6ae94744b5339c7a63d2865080b1587483ac9126"
+    }
+  }
+}

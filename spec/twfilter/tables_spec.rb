@@ -1,0 +1,108 @@
+# frozen_string_literal: true
+
+RSpec.describe TWFilter::Tables do
+  describe "the MOE character charts" do
+    it "carries the official cardinalities" do
+      expect(described_class.rows("moe_common.txt").length).to(eq(4808))
+      expect(described_class.rows("moe_secondary.txt").length).to(eq(6343))
+      expect(described_class.rows("moe_rare.txt").length).to(eq(18_356))
+    end
+
+    it "holds one assigned Han character per row" do
+      %w[moe_common.txt moe_secondary.txt moe_rare.txt moe_exception.txt].each do |table|
+        offenders = described_class.rows(table).reject { |row| row.length == 1 && TWFilter::Han.char?(row) }
+
+        expect(offenders).to(be_empty, "#{table}: #{offenders.first(5).inspect}")
+      end
+    end
+
+    it "partitions the character space" do
+      common = described_class.set("moe_common.txt")
+      secondary = described_class.set("moe_secondary.txt")
+      rare = described_class.set("moe_rare.txt")
+
+      expect(common & secondary).to(be_empty)
+      expect(common & rare).to(be_empty)
+      expect(secondary & rare).to(be_empty)
+    end
+  end
+
+  describe "the derived simplified set" do
+    it "excludes the variants that are standard in Taiwan" do
+      overlap = described_class.set("variants_used_in_taiwan.txt") & described_class.set("simplified_only.txt")
+
+      expect(overlap).to(be_empty)
+    end
+  end
+
+  describe "the lexical detectors" do
+    it "assigns each marker to one band only" do
+      hard = TWFilter::Checks::Lexicon.hard_terms.keys.to_set
+      soft = TWFilter::Checks::Lexicon.soft_terms.keys.to_set
+
+      expect(hard & soft).to(be_empty)
+    end
+
+    it "exposes the Taiwan form as a bare term, without the attestation columns" do
+      expect(TWFilter::Checks::Lexicon.taiwan_form("運行")).to(eq("執行"))
+      expect(TWFilter::Checks::Lexicon.taiwan_form("信息")).to(eq("資訊"))
+      TWFilter::Checks::Lexicon.hard_terms.each_value { |form| expect(form).not_to(include("\t")) }
+    end
+
+    it "names a distinct Taiwan form for every marker" do
+      %i[hard_terms soft_terms].each do |band|
+        TWFilter::Checks::Lexicon.public_send(band).each do |mainland, taiwan|
+          expect(mainland).not_to(eq(taiwan), "#{band}: #{mainland}")
+          expect(taiwan.to_s).not_to(be_empty, "#{band}: #{mainland}")
+        end
+      end
+    end
+
+    it "never contains a substring of positive Taiwan evidence" do
+      detectors = TWFilter::Checks::Lexicon.hard_terms.keys + TWFilter::Checks::Lexicon.foreign_topics
+      collisions = TWFilter::Evidence.terms.select { |term| detectors.any? { |bad| term.include?(bad) } }
+
+      expect(collisions).to(be_empty, collisions.first(5).inspect)
+    end
+  end
+
+  describe "the erhua windows" do
+    it "carries the suffix in every window" do
+      (described_class.rows("erhua_headed.txt") + described_class.rows("erhua_tailed.txt")).each do |window|
+        expect(window).to(include("兒"))
+        expect(window.length).to(eq(2))
+      end
+    end
+  end
+
+  describe ".manifest" do
+    it "records a checksum for every shipped table" do
+      manifest = described_class.manifest
+
+      expect(manifest["version"]).to(eq(TWFilter::VERSION))
+      expect(manifest["tables"].keys).to(match_array(described_class.names))
+      manifest["tables"].each do |name, entry|
+        expect(entry["sha256"]).to(eq(Digest::SHA256.hexdigest(described_class.dir.join(name).read)), name)
+      end
+    end
+  end
+
+  describe ".dir" do
+    it "can be redirected and restored" do
+      Dir.mktmpdir do |directory|
+        Pathname(directory).join("wenyan.txt").write("矣\n")
+        described_class.dir = directory
+
+        expect(described_class.rows("wenyan.txt")).to(eq(["矣"]))
+      ensure
+        described_class.dir = nil
+      end
+
+      expect(described_class.dir).to(eq(described_class::BUNDLED))
+    end
+
+    it "raises a typed error for a missing table" do
+      expect { described_class.rows("nothing.txt") }.to(raise_error(TWFilter::MissingTableError, /nothing\.txt/))
+    end
+  end
+end

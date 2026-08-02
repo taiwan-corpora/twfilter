@@ -1,0 +1,215 @@
+module TWFilter
+  VERSION: String
+  TIERS: ::Hash[::Symbol, ::Integer]
+  DETAIL_SAMPLE: ::Integer
+  CHECKS: ::Array[_Check]
+
+  type severity = :reject | :mark
+  type inventory = :strict | :wide
+  type tier = :common | :secondary | :rare
+
+  interface _Check
+    def call: (Subject) -> ::Array[Finding]
+  end
+
+  class Error < ::StandardError
+  end
+
+  class MissingTableError < Error
+  end
+
+  class InvalidTableError < Error
+  end
+
+  def self.examine: (untyped, ?policy: Policy, ?checks: ::Array[_Check]) -> Report
+  def self.keep?: (untyped, ?policy: Policy) -> bool
+  def self.normalize: (untyped, ?collapse_repeats: bool) -> ::String
+  def self.sentences: (untyped, ?clause: bool) -> ::Array[::String]
+  def self.tier: (::String) -> ::Integer?
+  def self.provenance: () -> ::Hash[::Symbol, untyped]
+
+  class Finding
+    attr_reader check: ::Symbol
+    attr_reader code: ::Symbol
+    attr_reader severity: severity
+    attr_reader detail: ::String?
+
+    def initialize: (check: ::Symbol, code: ::Symbol, ?severity: severity, ?detail: ::String?) -> void
+    def reject?: () -> bool
+    def mark?: () -> bool
+    def to_h: () -> ::Hash[::Symbol, untyped]
+  end
+
+  class Report
+    attr_reader text: ::String
+    attr_reader findings: ::Array[Finding]
+    attr_reader tier: ::Integer?
+    attr_reader han: ::Integer
+    attr_reader evidence: ::Integer
+
+    def ok?: () -> bool
+    def rejects: () -> ::Array[Finding]
+    def marks: () -> ::Array[Finding]
+    def codes: () -> ::Array[::Symbol]
+    def reasons: () -> ::Array[::String]
+    def to_h: () -> ::Hash[::Symbol, untyped]
+  end
+
+  class Policy
+    attr_reader han_range: ::Range[::Numeric]
+    attr_reader min_han_ratio: ::Float
+    attr_reader max_tier: tier
+    attr_reader allow_latin: bool
+    attr_reader orthography_rejects: bool
+    attr_reader foreign_topics_reject: bool
+    attr_reader punctuation: inventory
+    attr_reader soft_lexicon_rejects: bool
+    attr_reader wenyan_min_han: ::Integer
+    attr_reader wenyan_min_hits: ::Integer
+    attr_reader wenyan_max_density: ::Float
+    attr_reader block_tolerance: ::Float
+    attr_reader evidence_per_100: ::Float
+
+    def self.corpus: () -> Policy
+    def self.publishable: () -> Policy
+    def self.permissive: () -> Policy
+    def tier_limit: () -> ::Integer
+    def with: (**untyped) -> Policy
+  end
+
+  class Subject
+    attr_reader text: ::String
+    attr_reader policy: Policy
+
+    def initialize: (untyped, ?policy: Policy) -> void
+    def chars: () -> ::Array[::String]
+    def han_chars: () -> ::Array[::String]
+    def han: () -> ::Integer
+    def ratio: () -> ::Float
+    def empty?: () -> bool
+    def include?: (::String) -> bool
+    def masked: (::Array[::String]) -> ::String
+  end
+
+  module Han
+    CHAR: ::Regexp
+    RUN: ::Regexp
+
+    def self.char?: (::String) -> bool
+    def self.count: (::String) -> ::Integer
+    def self.runs: (::String) -> ::Array[::String]
+    def self.ratio: (::String) -> ::Float
+    def self.basic?: (::String) -> bool
+  end
+
+  module Punctuation
+    TAIWAN: ::Set[::String]
+    LATIN: ::Set[::String]
+    SPACE: ::Set[::String]
+    STRICT: ::Set[::String]
+    WIDE: ::Set[::String]
+    SETS: ::Hash[inventory, ::Set[::String]]
+
+    def self.normalize: (untyped, ?collapse_repeats: bool) -> ::String
+    def self.acceptable?: (::String, ?set: ::Set[::String]) -> bool
+    def self.offenders: (::String, ?punctuation: inventory) -> ::Array[::String]
+  end
+
+  module Sentences
+    TERMINATORS: ::String
+    CLAUSE: ::String
+    CLOSERS: ::String
+
+    def self.split: (untyped, ?clause: bool) -> ::Array[::String]
+    def self.terminal?: (::String) -> bool
+    def self.shaped?: (::String, ?policy: Policy) -> bool
+  end
+
+  module Evidence
+    NEGATED: ::String
+
+    def self.count: (::String) -> ::Integer
+    def self.per_100: (::String) -> ::Float
+    def self.hits: (::String) -> ::Array[::String]
+    def self.markers: (::String) -> ::Array[::String]
+    def self.terms: () -> ::Array[::String]
+    def self.scanners: () -> ::Array[::String | ::Regexp]
+    def self.reset!: () -> void
+  end
+
+  module Block
+    SIZE: ::Integer
+
+    def self.judge: (::Array[::String], ?policy: Policy) -> ::Array[::String]
+    def self.each_kept: (::Enumerable[::String], ?size: ::Integer, ?policy: Policy) ?{ (::String) -> void } -> untyped
+  end
+
+  module Tables
+    BUNDLED: ::Pathname
+    MANIFEST: ::String
+    ADD: ::String
+    REMOVE: ::String
+    SCHEMA: ::Hash[::String, ::Symbol]
+
+    def self.dir: () -> ::Pathname
+    def self.dir=: (untyped) -> void
+    def self.overlay: () -> ::Pathname?
+    def self.overlay=: (untyped) -> void
+    def self.rows: (::String) -> ::Array[::String]
+    def self.set: (::String) -> ::Set[::String]
+    def self.pairs: (::String) -> ::Hash[::String, ::String]
+    def self.columns: (::String) -> ::Array[::Array[::String]]
+    def self.groups: (::String) -> ::Hash[::String, ::Array[::String]]
+    def self.names: () -> ::Array[::String]
+    def self.manifest: () -> ::Hash[::String, untyped]
+    def self.provenance: () -> ::Hash[::Symbol, untyped]
+    def self.reset!: () -> void
+  end
+
+  module Checks
+    module Shape
+      NAME: ::Symbol
+      def self.call: (Subject) -> ::Array[Finding]
+    end
+
+    module Script
+      NAME: ::Symbol
+      def self.call: (Subject) -> ::Array[Finding]
+      def self.tier: (::String) -> ::Integer?
+      def self.tier_of: (::String) -> ::Integer?
+      def self.tiers: () -> ::Hash[::String, ::Integer]
+      def self.simplified_only: () -> ::Set[::String]
+      def self.converted_orthography: () -> ::Set[::String]
+    end
+
+    module Lexicon
+      NAME: ::Symbol
+      ADDRESS: ::Regexp
+      def self.call: (Subject) -> ::Array[Finding]
+      def self.taiwan_form: (::String) -> ::String?
+      def self.hard_terms: () -> ::Hash[::String, ::String]
+      def self.soft_terms: () -> ::Hash[::String, ::String]
+      def self.exceptions: () -> ::Hash[::String, ::Array[::String]]
+      def self.regional_terms: () -> ::Hash[::String, ::String]
+      def self.cantonese_chars: () -> ::Array[::String]
+      def self.foreign_topics: () -> ::Array[::String]
+      def self.topic?: (::String, ::String) -> bool
+    end
+
+    module Erhua
+      NAME: ::Symbol
+      MARK: ::String
+      def self.call: (Subject) -> ::Array[Finding]
+      def self.offender: (::String) -> ::String?
+      def self.headed: () -> ::Set[::String]
+      def self.tailed: () -> ::Set[::String]
+    end
+
+    module Wenyan
+      NAME: ::Symbol
+      def self.call: (Subject) -> ::Array[Finding]
+      def self.density: (Subject) -> ::Float
+      def self.markers: () -> ::Array[::String]
+    end
+  end
+end
