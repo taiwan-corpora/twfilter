@@ -182,7 +182,7 @@ TWFilter.sentences("他說：「好。」我走了。")   # => ["他說：「好
 TWFilter.tier("散步")   # => 0
 TWFilter.tier("饕餮")   # => 1
 
-# Block judgement — a paragraph is accepted as a unit or not at all
+# Block judgment — a paragraph is accepted as a unit or not at all
 TWFilter::Block.judge(paragraph_sentences)
 
 # Table fingerprint, to record beside derived measurements

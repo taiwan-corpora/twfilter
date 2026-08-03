@@ -27,7 +27,7 @@ First release.
   (`TWFilter::Punctuation`)
 - Sentence segmentation over terminator and closer classes, linear in input length
   (`TWFilter::Sentences`)
-- Block-level judgement with a contamination tolerance and an evidence floor
+- Block-level judgment with a contamination tolerance and an evidence floor
   (`TWFilter::Block`)
 - Three policies — `corpus`, `publishable`, `permissive` — as immutable value objects
   (`TWFilter::Policy`)
