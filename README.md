@@ -207,6 +207,25 @@ documents are topically coherent: it rejects a whole window when any member fail
 requires a minimum density of positive evidence across the window. Use it on crawls, not
 on dictionaries.
 
+## Relation to existing corpora
+
+Existing Taiwan Mandarin resources control provenance at acquisition time:
+[TaiwanWaC](https://www.sketchengine.eu/taiwanwac-chinese-corpus/) (260 M
+words) by collecting traditional-script web text, the
+[Sinica TMC](https://tmc.ling.sinica.edu.tw/corpus_list_en/) and
+[NCCU](https://spokentaiwanmandarin.nccu.edu.tw/) spoken corpora by recording
+speakers in Taiwan. None of them publishes "is this span Taiwan Mandarin" as a
+reusable decision, and acquisition-time control does not transfer to new text.
+
+The gap is measurable. Run over 37.8 M sentences that had **already** passed a
+`.tw`-host / `html_lang: zh-TW` admission gate (the
+[twngrams](https://huggingface.co/datasets/taiwan-corpora/twngrams) build),
+these checks still removed 1.72 % on character inventory, a further 1.80 % on
+lexicon — mainland pairs, written Cantonese, Hong Kong and Singapore forms —
+and the block-evidence policy another 20.20 %: in total, 23 % of what URL
+metadata alone would have admitted. That residue is what a domain-gated corpus
+of traditional-script text contains unless a text-level instrument removes it.
+
 ## Performance
 
 Single core, Apple M5 Max, on 199 936 sentences of Taiwanese web text (6.2 M characters):
