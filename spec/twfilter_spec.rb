@@ -2,7 +2,7 @@
 
 RSpec.describe TWFilter do
   describe ".keep?" do
-    it "admits ordinary Taiwan Mandarin" do
+    it "admits ordinary Taiwanese Mandarin" do
       expect(described_class).to(be_keep("這個政策有沒有經過完整評估？"))
     end
 

@@ -8,7 +8,7 @@ Gem::Specification.new do |spec|
   spec.authors = ["Den Patin"]
   spec.email = "hi@dpat.in"
 
-  spec.summary = "Taiwan Mandarin text filter: script inventory, orthography, lexical origin, punctuation"
+  spec.summary = "Taiwanese Mandarin text filter: script inventory, orthography, lexical origin, punctuation"
   spec.description = <<~DESCRIPTION.tr("\n", " ").strip
     Provenance analysis of Chinese text in pure Ruby: MOE character-chart tiering, OpenCC-derived
     simplified round-trip detection, mainland traditional orthography, corpus-verified lexical

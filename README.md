@@ -3,13 +3,13 @@
 [![Gem](https://img.shields.io/gem/v/twfilter)](https://rubygems.org/gems/twfilter)
 [![DOI](https://zenodo.org/badge/1320326341.svg)](https://doi.org/10.5281/zenodo.21761465)
 
-Provenance analysis for Chinese text: is this span Taiwan Mandarin (臺灣華語), and if not,
+Provenance analysis for Chinese text: is this span Taiwanese Mandarin (臺灣華語), and if not,
 on what evidence. Pure Ruby, no runtime dependencies, no native extensions, no network,
 deterministic output.
 
 Traditional Chinese is written in Taiwan, Hong Kong and Macau, and by mainland publishers
 converting from simplified. Script alone does not identify origin. Every string below is
-written in traditional characters, and only three of them are Taiwan Mandarin.
+written in traditional characters, and only three of them are Taiwanese Mandarin.
 
 ```ruby
 TWFilter.keep?("這個政策有沒有經過完整評估？")    # => true
@@ -34,7 +34,7 @@ TWFilter.keep?("你吃飯了嗎？我們等一下再出發。")    # => true
 # Ambiguous vocabulary is flagged for review, not discarded
 TWFilter.examine("這個視頻的畫質很不錯").marks.map(&:code)    # => [:mainland_soft]
 
-# Taiwanese reporting about China is Taiwan Mandarin; the topic is tagged, not rejected
+# Taiwanese reporting about China is Taiwanese Mandarin; the topic is tagged, not rejected
 TWFilter.examine("行政院昨天回應了北京的最新聲明").marks.map(&:code)    # => [:foreign_topic]
 
 # 南京 is also a Taipei street; an address suffix suppresses the topic tag
@@ -64,7 +64,7 @@ A span rejected here is not ungrammatical; it is *not Taiwanese*.
    reports `zho_Hant` but the provenance is unknown. Traditional-script crawls conflate
    four written standards; this separates them at 10⁴ sentences per second per core.
 3. **Training-set curation.** Building or auditing a monolingual set for a model intended
-   to produce Taiwan Mandarin rather than converted mainland text. `Report#findings` is
+   to produce Taiwanese Mandarin rather than converted mainland text. `Report#findings` is
    machine-readable, so exclusions stay attributable.
 4. **Editorial and localization QA.** Detecting mainland vocabulary, orthography and
    punctuation in copy that is supposed to be Taiwanese — the `mainland_soft` band is
@@ -209,12 +209,12 @@ on dictionaries.
 
 ## Relation to existing corpora
 
-Existing Taiwan Mandarin resources control provenance at acquisition time:
+Existing Taiwanese Mandarin resources control provenance at acquisition time:
 [TaiwanWaC](https://www.sketchengine.eu/taiwanwac-chinese-corpus/) (260 M
 words) by collecting traditional-script web text, the
 [Sinica TMC](https://tmc.ling.sinica.edu.tw/corpus_list_en/) and
 [NCCU](https://spokentaiwanmandarin.nccu.edu.tw/) spoken corpora by recording
-speakers in Taiwan. None of them publishes "is this span Taiwan Mandarin" as a
+speakers in Taiwan. None of them publishes "is this span Taiwanese Mandarin" as a
 reusable decision, and acquisition-time control does not transfer to new text.
 
 The gap is measurable. Run over 37.8 M sentences that had **already** passed a
@@ -374,7 +374,7 @@ Specs require no data, no network and no credentials.
 
 ```bibtex
 @software{patin_twfilter,
-  title     = {twfilter: Taiwan Mandarin variety identification},
+  title     = {twfilter: Taiwanese Mandarin variety identification},
   author    = {Patin, Den},
   year      = {2026},
   version   = {0.1.0},

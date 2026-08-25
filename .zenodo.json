@@ -1,6 +1,6 @@
 {
-  "title": "twfilter: Taiwan Mandarin variety identification",
-  "description": "<p>Provenance analysis for traditional-script Chinese text. Decides whether a span is Taiwan Mandarin (cmn-Hant-TW) rather than Hong Kong Cantonese, Macau or Singapore usage, or mainland text converted from simplified characters, and reports the evidence for every decision.</p><p>Character inventory from the three 教育部 standard charts obtained via 全字庫 CNS 11643; a simplified-only set derived from the OpenCC round-trip; mainland traditional orthography; and lexical detectors graded by attestation against ten natively Taiwanese sources totalling 11,923,110 characters. Grading discards 593 of 780 candidate pairs: a conversion table is not a provenance signal. Each reference table states the rule that admits a row to it, and the rule is enforced against the shipped data by the test suite.</p><p>Pure Ruby, no runtime dependencies, deterministic output.</p>",
+  "title": "twfilter: Taiwanese Mandarin variety identification",
+  "description": "<p>Provenance analysis for traditional-script Chinese text. Decides whether a span is Taiwanese Mandarin (cmn-Hant-TW) rather than Hong Kong Cantonese, Macau or Singapore usage, or mainland text converted from simplified characters, and reports the evidence for every decision.</p><p>Character inventory from the three 教育部 standard charts obtained via 全字庫 CNS 11643; a simplified-only set derived from the OpenCC round-trip; mainland traditional orthography; and lexical detectors graded by attestation against ten natively Taiwanese sources totalling 11,923,110 characters. Grading discards 593 of 780 candidate pairs: a conversion table is not a provenance signal. Each reference table states the rule that admits a row to it, and the rule is enforced against the shipped data by the test suite.</p><p>Pure Ruby, no runtime dependencies, deterministic output.</p>",
   "upload_type": "software",
   "license": "MIT",
   "access_right": "open",
@@ -13,7 +13,7 @@
     }
   ],
   "keywords": [
-    "Taiwan Mandarin",
+    "Taiwanese Mandarin",
     "language variety identification",
     "corpus linguistics",
     "orthography",

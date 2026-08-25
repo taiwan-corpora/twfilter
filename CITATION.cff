@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "twfilter: Taiwan Mandarin variety identification"
+title: "twfilter: Taiwanese Mandarin variety identification"
 message: "If you use this software or its reference tables, please cite it."
 type: software
 authors:
@@ -25,7 +25,7 @@ abstract: >-
   decision. Character inventory from the 教育部 standard charts; lexical detectors graded by
   attestation against a native reference corpus of 11.9 M characters.
 keywords:
-  - Taiwan Mandarin
+  - Taiwanese Mandarin
   - language variety identification
   - corpus linguistics
   - orthography

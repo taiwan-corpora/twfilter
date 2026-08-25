@@ -8,7 +8,7 @@ require "set"
 module TWFilter
   # Reference tables. The bundled copy is the source of truth for behavior and is versioned
   # with the gem; .dir replaces it wholesale and .overlay supplements it. Any deviation from
-  # the bundled copy changes what "Taiwan Mandarin" means, so both are reported by .provenance.
+  # the bundled copy changes what "Taiwanese Mandarin" means, so both are reported by .provenance.
   module Tables
     BUNDLED = Pathname(__dir__).join("data").freeze
     MANIFEST = "MANIFEST.json"
