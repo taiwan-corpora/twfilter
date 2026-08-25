@@ -3,7 +3,7 @@
 [![Gem](https://img.shields.io/gem/v/twfilter)](https://rubygems.org/gems/twfilter)
 [![DOI](https://zenodo.org/badge/1320326341.svg)](https://doi.org/10.5281/zenodo.21761465)
 
-Provenance analysis for Chinese text: is this span Taiwanese Mandarin (臺灣華語), and if not,
+Provenance analysis for Chinese text: is this span Taiwanese Mandarin\* (臺灣華語, `cmn-Hant-TW`), and if not,
 on what evidence. Pure Ruby, no runtime dependencies, no native extensions, no network,
 deterministic output.
 
@@ -403,3 +403,16 @@ OpenCC — https://github.com/BYVoid/OpenCC, Apache License 2.0
 
 No table carries a NonCommercial, ShareAlike or copyleft term. Verdicts and counts produced
 by the gem are the caller's, not derivatives of the tables.
+
+\* *Taiwanese Mandarin* (臺灣華語; BCP 47 `cmn-Hant-TW`) denotes the variety of
+Mandarin in general use in Taiwan, as produced by its native and near-native
+speakers, together with the lexical, phonological and morphosyntactic properties
+that distinguish it from the codified standard of the ROC Ministry of Education
+(標準國語, Standard Guoyu) and from PRC Putonghua (普通話). The term follows Her
+(2009) and the naming of the Corpus of Contemporary Taiwanese Mandarin
+(臺灣華語文語料庫, National Academy for Educational Research); much of the phonetic
+literature calls the same variety *Taiwan Mandarin*. It is not 臺灣國語, the
+Hokkien-accented sociolect of that variety, nor Taiwanese Hokkien (臺語).
+Her, One-Soon 何萬順 (2009). 語言與族群認同：從台灣外省族群的母語與台灣華語談起
+[Language and group identity: On Taiwan Mainlanders' mother tongues and Taiwan
+Mandarin]. *Language and Linguistics* 10(2), 375–419.
