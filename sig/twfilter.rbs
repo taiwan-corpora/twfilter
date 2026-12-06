@@ -27,6 +27,7 @@ module TWFilter
   def self.sentences: (untyped, ?clause: bool) -> ::Array[::String]
   def self.tier: (::String) -> ::Integer?
   def self.provenance: () -> ::Hash[::Symbol, untyped]
+  def self.reset!: () -> singleton(TWFilter)
 
   class Finding
     attr_reader check: ::Symbol
@@ -78,10 +79,12 @@ module TWFilter
   end
 
   class Subject
+    attr_reader source: ::String
     attr_reader text: ::String
     attr_reader policy: Policy
 
     def initialize: (untyped, ?policy: Policy) -> void
+    def self.normalize: (::String) -> [::String, ::Array[::Range[::Integer]]?]
     def chars: () -> ::Array[::String]
     def han_chars: () -> ::Array[::String]
     def han: () -> ::Integer
@@ -89,11 +92,15 @@ module TWFilter
     def empty?: () -> bool
     def include?: (::String) -> bool
     def masked: (::Array[::String]) -> ::String
+    def original: (::String) -> ::String
+    def quote: (::Array[::String], ?::String) -> ::String
   end
 
   module Han
     CHAR: ::Regexp
     RUN: ::Regexp
+    BMP: ::Range[::Integer]
+    EXTENSION_A: ::Range[::Integer]
 
     def self.char?: (::String) -> bool
     def self.count: (::String) -> ::Integer
@@ -127,6 +134,7 @@ module TWFilter
 
   module Evidence
     NEGATED: ::String
+    ISOLATED: ::Array[::String]
 
     def self.count: (::String) -> ::Integer
     def self.per_100: (::String) -> ::Float
@@ -149,6 +157,8 @@ module TWFilter
     MANIFEST: ::String
     ADD: ::String
     REMOVE: ::String
+    EXTENSIONS: ::Array[::String]
+    OPERATION: ::Regexp
     SCHEMA: ::Hash[::String, ::Symbol]
 
     def self.dir: () -> ::Pathname
@@ -180,6 +190,7 @@ module TWFilter
       def self.tiers: () -> ::Hash[::String, ::Integer]
       def self.simplified_only: () -> ::Set[::String]
       def self.converted_orthography: () -> ::Set[::String]
+      def self.reset!: () -> void
     end
 
     module Lexicon
@@ -194,6 +205,8 @@ module TWFilter
       def self.cantonese_chars: () -> ::Array[::String]
       def self.foreign_topics: () -> ::Array[::String]
       def self.topic?: (::String, ::String) -> bool
+      def self.union: (::Symbol, ::Array[::String]) -> ::Regexp
+      def self.reset!: () -> void
     end
 
     module Erhua
@@ -201,8 +214,9 @@ module TWFilter
       MARK: ::String
       def self.call: (Subject) -> ::Array[Finding]
       def self.offender: (::String) -> ::String?
+      def self.forms: () -> ::Array[::String]
       def self.headed: () -> ::Set[::String]
-      def self.tailed: () -> ::Set[::String]
+      def self.reset!: () -> void
     end
 
     module Wenyan

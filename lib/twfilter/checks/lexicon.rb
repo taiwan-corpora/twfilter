@@ -10,22 +10,22 @@ module TWFilter
           findings = []
 
           hard = hits(subject, :hard, hard_terms)
-          findings << finding(:mainland, hard.first(DETAIL_SAMPLE).join(" "), :reject) if hard.any?
+          findings << finding(:mainland, subject.quote(hard, " "), :reject) if hard.any?
 
           severity = subject.policy.soft_lexicon_rejects ? :reject : :mark
           soft = hits(subject, :soft, soft_terms)
-          findings << finding(:mainland_soft, soft.first(DETAIL_SAMPLE).join(" "), severity) if soft.any?
+          findings << finding(:mainland_soft, subject.quote(soft, " "), severity) if soft.any?
 
           cantonese = subject.text.scan(union(:cantonese, cantonese_chars)).uniq
-          findings << finding(:cantonese, cantonese.first(DETAIL_SAMPLE).join, :reject) if cantonese.any?
+          findings << finding(:cantonese, subject.quote(cantonese), :reject) if cantonese.any?
 
           regional = hits(subject, :regional, regional_terms)
-          findings << finding(:regional, regional.first(DETAIL_SAMPLE).join(" "), :reject) if regional.any?
+          findings << finding(:regional, subject.quote(regional, " "), :reject) if regional.any?
 
           topics = subject.text.scan(union(:topics, foreign_topics)).uniq.select { |term| topic?(subject.text, term) }
           if topics.any?
             severity = subject.policy.foreign_topics_reject ? :reject : :mark
-            findings << finding(:foreign_topic, topics.first(DETAIL_SAMPLE).join(" "), severity)
+            findings << finding(:foreign_topic, subject.quote(topics, " "), severity)
           end
 
           findings
@@ -55,7 +55,7 @@ module TWFilter
         def topic?(text, term)
           return false unless text.include?(term)
 
-          text.scan(term).length > text.scan(/#{Regexp.escape(term)}#{ADDRESS}/).length
+          text.scan(term).length > text.scan(unions[[:address, term]] ||= /#{Regexp.escape(term)}#{ADDRESS}/).length
         end
 
         # One union scan per table beats 200-odd substring searches; the exception mask then

@@ -28,7 +28,7 @@ module TWFilter
       findings = checks.flat_map { |check| check.call(subject) }
 
       Report.new(
-        text: subject.text,
+        text: subject.source,
         findings: findings.freeze,
         tier: Checks::Script.tier_of(subject.text),
         han: subject.han,
@@ -42,7 +42,7 @@ module TWFilter
 
     def sentences(text, **options) = Sentences.split(text, **options)
 
-    def tier(text) = Checks::Script.tier_of(text)
+    def tier(text) = Checks::Script.tier_of(Subject.normalize(text.to_s).first)
 
     def provenance = Tables.provenance
 
@@ -51,6 +51,7 @@ module TWFilter
       Evidence.reset!
       Checks::Script.reset!
       Checks::Lexicon.reset!
+      Checks::Erhua.reset!
       self
     end
   end

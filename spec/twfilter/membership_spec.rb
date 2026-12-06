@@ -45,7 +45,8 @@ RSpec.describe "table membership" do
 
   describe "mainland_hard.tsv" do
     it "holds only pairs unattested in Taiwan whose Taiwan form is attested at least 3 times" do
-      offenders = TWFilter::Tables.columns("mainland_hard.tsv")
+      offenders = TWFilter::Tables
+        .columns("mainland_hard.tsv")
         .reject { |_, _, mainland, taiwan| mainland.to_i.zero? && taiwan.to_i >= 3 }
 
       expect(offenders).to(be_empty, offenders.first(5).inspect)
@@ -53,7 +54,9 @@ RSpec.describe "table membership" do
 
     it "carries no form the script check already rejects" do
       simplified = TWFilter::Tables.set("simplified_only.txt")
-      offenders = TWFilter::Checks::Lexicon.hard_terms.keys
+      offenders = TWFilter::Checks::Lexicon
+        .hard_terms
+        .keys
         .select { |term| term.each_char.any? { |char| simplified.include?(char) } }
 
       expect(offenders).to(be_empty, offenders.inspect)
@@ -62,14 +65,17 @@ RSpec.describe "table membership" do
 
   describe "regional_hard.tsv" do
     it "holds only forms unattested in Taiwan whose Taiwan counterpart is attested" do
-      offenders = TWFilter::Tables.columns("regional_hard.tsv")
+      offenders = TWFilter::Tables
+        .columns("regional_hard.tsv")
         .reject { |_, _, foreign, taiwan| foreign.to_i.zero? && taiwan.to_i >= 3 }
 
       expect(offenders).to(be_empty, offenders.first(5).inspect)
     end
 
     it "restores the Cantonese coverage lost by excluding 常用 characters" do
-      %w[唔該 唔係 俾我].each { |term| expect(TWFilter.keep?("#{term}，我哋聽日再講一次")).to(be(false)) }
+      %w[唔該 唔係 俾我].each { |term|
+        expect(TWFilter.keep?("#{term}，我哋聽日再講一次")).to(be(false))
+      }
       expect(TWFilter::Tables.rows("cantonese.txt")).not_to(include("唔", "俾"))
     end
   end
@@ -88,6 +94,45 @@ RSpec.describe "table membership" do
       orphans = TWFilter::Checks::Lexicon.exceptions.keys - detectors
 
       expect(orphans).to(be_empty, "#{orphans.inspect} can never fire")
+    end
+
+    it "holds only masks that contain the term they mask" do
+      offenders = TWFilter::Checks::Lexicon.exceptions.flat_map { |term, masks|
+        masks.reject { |mask| mask.include?(term) }
+      }
+
+      expect(offenders).to(be_empty, offenders.inspect)
+    end
+  end
+
+  describe "admitted_uncharted.txt" do
+    it "holds only characters outside every MOE chart and the exception list" do
+      offenders = TWFilter::Tables
+        .rows("admitted_uncharted.txt")
+        .select { |char| charted.include?(char) || TWFilter::Tables.set("moe_exception.txt").include?(char) }
+
+      expect(offenders).to(be_empty, offenders.inspect)
+    end
+  end
+
+  describe "erhua.txt" do
+    it "holds only multi-character forms that end in the suffix and are not root windows" do
+      headed = TWFilter::Tables.set("erhua_headed.txt")
+      offenders = TWFilter::Tables
+        .rows("erhua.txt")
+        .reject { |form| form.length >= 2 && form.end_with?("兒") && !headed.include?(form) }
+
+      expect(offenders).to(be_empty, offenders.inspect)
+    end
+  end
+
+  describe "erhua_headed.txt" do
+    it "holds only two-character windows opened by the suffix character" do
+      offenders = TWFilter::Tables.rows("erhua_headed.txt").reject { |window|
+        window.length == 2 && window.start_with?("兒")
+      }
+
+      expect(offenders).to(be_empty, offenders.inspect)
     end
   end
 

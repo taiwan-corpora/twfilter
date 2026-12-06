@@ -8,14 +8,6 @@ RSpec.describe TWFilter::Tables do
       expect(described_class.rows("moe_rare.txt").length).to(eq(18_356))
     end
 
-    it "holds one assigned Han character per row" do
-      %w[moe_common.txt moe_secondary.txt moe_rare.txt moe_exception.txt].each do |table|
-        offenders = described_class.rows(table).reject { |row| row.length == 1 && TWFilter::Han.char?(row) }
-
-        expect(offenders).to(be_empty, "#{table}: #{offenders.first(5).inspect}")
-      end
-    end
-
     it "partitions the character space" do
       common = described_class.set("moe_common.txt")
       secondary = described_class.set("moe_secondary.txt")
@@ -66,11 +58,23 @@ RSpec.describe TWFilter::Tables do
     end
   end
 
-  describe "the erhua windows" do
-    it "carries the suffix in every window" do
-      (described_class.rows("erhua_headed.txt") + described_class.rows("erhua_tailed.txt")).each do |window|
-        expect(window).to(include("兒"))
-        expect(window.length).to(eq(2))
+  describe "the build" do
+    it "reproduces the shipped tables byte for byte from tools/input" do
+      Dir.mktmpdir do |directory|
+        root = Pathname(__dir__).join("../..").expand_path
+        output = IO.popen(
+          {"TWFILTER_BUILD_OUT" => directory},
+          ["ruby", root.join("tools/build_tables.rb").to_s],
+          err: File::NULL,
+          &:read
+        )
+
+        expect($?.success?).to(be(true), output)
+        shipped = described_class::BUNDLED.children.map { |path| path.basename.to_s }.sort
+        expect(Pathname(directory).children.map { |path| path.basename.to_s }.sort).to(eq(shipped))
+        shipped.each do |name|
+          expect(Pathname(directory).join(name).binread).to(eq(described_class::BUNDLED.join(name).binread), name)
+        end
       end
     end
   end

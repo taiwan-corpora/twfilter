@@ -1,14 +1,15 @@
 {
   "title": "twfilter: Taiwanese Mandarin variety identification",
-  "description": "<p>Provenance analysis for traditional-script Chinese text. Decides whether a span is Taiwanese Mandarin (cmn-Hant-TW) rather than Hong Kong Cantonese, Macau or Singapore usage, or mainland text converted from simplified characters, and reports the evidence for every decision.</p><p>Character inventory from the three 教育部 standard charts obtained via 全字庫 CNS 11643; a simplified-only set derived from the OpenCC round-trip; mainland traditional orthography; and lexical detectors graded by attestation against ten natively Taiwanese sources totalling 11,923,110 characters. Grading discards 593 of 780 candidate pairs: a conversion table is not a provenance signal. Each reference table states the rule that admits a row to it, and the rule is enforced against the shipped data by the test suite.</p><p>Pure Ruby, no runtime dependencies, deterministic output.</p>",
+  "description": "<p>Checks traditional-script Chinese text for features of varieties other than Taiwanese Mandarin (cmn-Hant-TW): simplified script, mainland traditional orthography, character inventory against the three 教育部 standard charts obtained via 全字庫 CNS 11643, mainland, Hong Kong and written-Cantonese lexical markers, and erhua. Counts positive Taiwan evidence. Every check reports typed findings.</p><p>The reference tables are derived from inputs in the repository by a reproducible build. Pure Ruby, no runtime dependencies, deterministic output.</p>",
   "upload_type": "software",
   "license": "MIT",
   "access_right": "open",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "language": "eng",
   "creators": [
     {
       "name": "Patin, Den",
+      "affiliation": "Independent researcher, Taipei, Taiwan",
       "orcid": "0009-0009-6496-382X"
     }
   ],

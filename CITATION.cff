@@ -5,8 +5,12 @@ type: software
 authors:
   - family-names: Patin
     given-names: Den
+    alias: 丁丹旭
     email: hi@dpat.in
     orcid: "https://orcid.org/0009-0009-6496-382X"
+    affiliation: Independent researcher
+    city: Taipei
+    country: TW
 doi: "10.5281/zenodo.21761465"
 identifiers:
   - type: doi
@@ -19,11 +23,11 @@ repository-code: "https://github.com/taiwan-corpora/twfilter"
 repository-artifact: "https://rubygems.org/gems/twfilter"
 url: "https://huggingface.co/datasets/taiwan-corpora/twfilter-tables"
 abstract: >-
-  Provenance analysis for traditional-script Chinese text. Decides whether a span is Taiwan
-  Mandarin (cmn-Hant-TW) rather than Hong Kong Cantonese, Macau or Singapore usage, or
-  mainland text converted from simplified characters, and reports the evidence for every
-  decision. Character inventory from the 教育部 standard charts; lexical detectors graded by
-  attestation against a native reference corpus of 11.9 M characters.
+  Checks traditional-script Chinese text for features of varieties other than Taiwanese
+  Mandarin (cmn-Hant-TW): simplified script, mainland traditional orthography, character
+  inventory against the 教育部 standard charts, mainland, Hong Kong and written-Cantonese
+  lexical markers, and erhua. Counts positive Taiwan evidence. Every check reports typed
+  findings.
 keywords:
   - Taiwanese Mandarin
   - language variety identification
@@ -31,5 +35,5 @@ keywords:
   - orthography
   - Chinese
 license: MIT
-version: 0.1.0
-date-released: "2026-08-01"
+version: 0.2.0
+date-released: "2026-12-06"

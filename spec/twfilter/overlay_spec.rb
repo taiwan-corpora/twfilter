@@ -14,7 +14,7 @@ RSpec.describe "table sources" do
   def write(name, *rows) = @overlay.join(name).write("#{rows.join("\n")}\n")
 
   describe "the bundled copy" do
-    it "is the default and is restored by assigning nil" do
+    it "is the default" do
       expect(TWFilter::Tables.dir).to(eq(TWFilter::Tables::BUNDLED))
       expect(TWFilter::Tables.overlay).to(be_nil)
     end
@@ -26,6 +26,19 @@ RSpec.describe "table sources" do
       TWFilter::Tables.dir = @overlay
 
       expect(TWFilter::Tables.rows("wenyan.txt")).to(eq(["矣"]))
+    end
+
+    it "ignores files and directories that are not tables, as in a checkout of the dataset" do
+      TWFilter::Tables::BUNDLED.children.each { |path| FileUtils.cp(path, @overlay) }
+      %w[README.md LICENSE NOTICES.md .gitattributes].each { |name| @overlay.join(name).write("text\twith tab\n") }
+      @overlay.join("licenses").mkpath
+      bundled = TWFilter.provenance
+      TWFilter::Tables.dir = @overlay
+
+      expect(TWFilter::Tables.names).to(
+        eq(TWFilter::Tables::BUNDLED.children.map { |path| path.basename.to_s }.grep(/\.(txt|tsv)\z/).sort)
+      )
+      expect(TWFilter.provenance[:digest]).to(eq(bundled[:digest]))
     end
 
     it "raises for a table it does not provide" do
@@ -57,6 +70,22 @@ RSpec.describe "table sources" do
       TWFilter::Tables.overlay = @overlay
 
       expect(TWFilter::Checks::Lexicon.hard_terms).not_to(have_key("信息"))
+    end
+
+    it "takes the operation from the last suffix before the extension only" do
+      write("house.address.add.txt", "自訂用語")
+      TWFilter::Tables.overlay = @overlay
+
+      expect(TWFilter::Tables.names).to(include("house.address.txt"))
+    end
+
+    it "is read from TWFILTER_OVERLAY_DIR in a fresh process" do
+      write("mainland_hard.add.tsv", "贊助商\t贊助廠商")
+      lib = Pathname(__dir__).join("../../lib").expand_path.to_s
+      script = "require \"twfilter\"; print TWFilter.keep?(\"這個活動的贊助商是一家大公司\")"
+      output = IO.popen({"TWFILTER_OVERLAY_DIR" => @overlay.to_s}, ["ruby", "-I", lib, "-e", script], &:read)
+
+      expect(output).to(eq("false"))
     end
 
     it "replaces a whole table when the name carries no suffix" do

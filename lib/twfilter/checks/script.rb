@@ -15,20 +15,20 @@ module TWFilter
           findings = []
 
           simplified = subject.han_chars.select { |char| simplified_only.include?(char) }.uniq
-          findings << finding(:simplified, simplified.first(DETAIL_SAMPLE).join) if simplified.any?
+          findings << finding(:simplified, subject.quote(simplified)) if simplified.any?
 
           converted = subject.han_chars.select { |char| converted_orthography.include?(char) }.uniq
           if converted.any?
             severity = subject.policy.orthography_rejects ? :reject : :mark
-            findings << finding(:converted_orthography, converted.first(DETAIL_SAMPLE).join, severity)
+            findings << finding(:converted_orthography, subject.quote(converted), severity)
           end
 
           unlisted = subject.han_chars.reject { |char| tiers.key?(char) }.uniq
-          findings << finding(:unlisted, unlisted.first(DETAIL_SAMPLE).join) if unlisted.any?
+          findings << finding(:unlisted, subject.quote(unlisted)) if unlisted.any?
 
           limit = subject.policy.tier_limit
           above = subject.han_chars.select { |char| (tiers[char] || 0) > limit }.uniq
-          findings << finding(:above_tier, above.first(DETAIL_SAMPLE).join) if above.any?
+          findings << finding(:above_tier, subject.quote(above)) if above.any?
 
           findings
         end
@@ -48,6 +48,7 @@ module TWFilter
             .reverse
             .to_h
             .merge(Tables.rows("moe_exception.txt").to_h { |char| [char, TIERS.fetch(:common)] })
+            .merge(Tables.rows("admitted_uncharted.txt").to_h { |char| [char, TIERS.fetch(:common)] })
             .freeze
         end
 

@@ -14,6 +14,8 @@ module TWFilter
     MANIFEST = "MANIFEST.json"
     ADD = ".add"
     REMOVE = ".remove"
+    EXTENSIONS = %w[.txt .tsv].freeze
+    OPERATION = /(?:#{Regexp.escape(ADD)}|#{Regexp.escape(REMOVE)})(?=\.[^.]+\z)/
 
     # Row shape per table; unknown names default to :terms so user tables are accepted.
     SCHEMA = {
@@ -21,6 +23,7 @@ module TWFilter
       "moe_secondary.txt" => :chars,
       "moe_rare.txt" => :chars,
       "moe_exception.txt" => :chars,
+      "admitted_uncharted.txt" => :chars,
       "simplified_only.txt" => :chars,
       "variants_used_in_taiwan.txt" => :chars,
       "converted_orthography.txt" => :chars,
@@ -33,9 +36,9 @@ module TWFilter
     }.freeze
 
     class << self
-      attr_reader :overlay
-
       def dir = @dir ||= Pathname(ENV.fetch("TWFILTER_DATA_DIR", BUNDLED.to_s))
+
+      def overlay = @overlay ||= ENV["TWFILTER_OVERLAY_DIR"]&.then { |path| Pathname(path) }
 
       def dir=(path)
         @dir = path.nil? ? nil : Pathname(path)
@@ -60,11 +63,9 @@ module TWFilter
         .freeze
 
       def names
-        base = dir.children.map { |path| path.basename.to_s }
-        extra = overlay ? overlay.children.map { |path|
-          path.basename.to_s.sub(/#{Regexp.escape(ADD)}|#{Regexp.escape(REMOVE)}(?=\.)/, "")
-        } : []
-        (base + extra).uniq.reject { |name| name == MANIFEST }.sort
+        base = files(dir)
+        extra = overlay ? files(overlay).map { |name| name.sub(OPERATION, "") } : []
+        (base + extra).uniq.sort
       end
 
       def manifest
@@ -87,14 +88,17 @@ module TWFilter
         }.freeze
       end
 
-      def reset!
-        @cache = nil
-        ENV["TWFILTER_OVERLAY_DIR"]&.then { |path| @overlay ||= Pathname(path) }
-      end
+      def reset! = @cache = nil
 
       private
 
       def cache = @cache ||= {}
+
+      def files(directory)
+        directory.children.select { |path| path.file? && EXTENSIONS.include?(path.extname) }.map { |path|
+          path.basename.to_s
+        }
+      end
 
       def resolve(name)
         base = overlay&.join(name)&.exist? ? read(overlay.join(name), name) : read(dir.join(name), name)

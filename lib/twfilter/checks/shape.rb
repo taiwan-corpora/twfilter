@@ -24,11 +24,11 @@ module TWFilter
         end
 
         offenders = Punctuation.offenders(subject.text, punctuation: subject.policy.punctuation)
-        findings << finding(:junk_characters, offenders.first(DETAIL_SAMPLE).join) if offenders.any?
+        findings << finding(:junk_characters, subject.quote(offenders)) if offenders.any?
 
         unless subject.policy.allow_latin
           latin = subject.text.scan(/[A-Za-z]+/).uniq
-          findings << finding(:latin, latin.first(DETAIL_SAMPLE).join(" ")) if latin.any?
+          findings << finding(:latin, subject.quote(latin, " ")) if latin.any?
         end
 
         findings

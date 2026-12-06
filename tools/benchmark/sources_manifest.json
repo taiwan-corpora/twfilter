@@ -1,0 +1,134 @@
+{
+  "retrieved_with": "fetch_sources.sh",
+  "common_voice_commit": "f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8",
+  "tools": {
+    "opencc": "1.4.2 (configs s2t.json, s2tw.json, s2twp.json)",
+    "python": "3 (standard library only)"
+  },
+  "sources": [
+    {
+      "path": "cv_zh-TW/chatlogs.txt",
+      "url": "https://raw.githubusercontent.com/common-voice/common-voice/f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8/server/data/zh-TW/chatlogs.txt",
+      "used": true,
+      "licence_as_stated": "CC0-1.0 (repository README: sentence text in /server/data released under CC0; only europarl-* files excepted)",
+      "retrieved": "2026-12-06",
+      "sha256": "1e25b79e9e2f536cb194bc1caede1412fc718b45eecdab0152e2cd4afbeb5f9c"
+    },
+    {
+      "path": "cv_zh-TW/lms.txt",
+      "url": "https://raw.githubusercontent.com/common-voice/common-voice/f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8/server/data/zh-TW/lms.txt",
+      "used": true,
+      "licence_as_stated": "CC0-1.0 (repository README: sentence text in /server/data released under CC0; only europarl-* files excepted)",
+      "retrieved": "2026-12-06",
+      "sha256": "da47ddf188ba63870db916ee8f1fc07c5118dea1f9c6a94d0a88c125871638d4"
+    },
+    {
+      "path": "cv_zh-TW/sentence-collector.txt",
+      "url": "https://raw.githubusercontent.com/common-voice/common-voice/f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8/server/data/zh-TW/sentence-collector.txt",
+      "used": true,
+      "licence_as_stated": "CC0-1.0 (repository README: sentence text in /server/data released under CC0; only europarl-* files excepted)",
+      "retrieved": "2026-12-06",
+      "sha256": "c85d4b4cb9f20195c015d4c74c947c520e6bdc9e50c83d75d0eaa77c67cf2e7b"
+    },
+    {
+      "path": "cv_zh-TW/setences.txt",
+      "url": "https://raw.githubusercontent.com/common-voice/common-voice/f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8/server/data/zh-TW/setences.txt",
+      "used": true,
+      "licence_as_stated": "CC0-1.0 (repository README: sentence text in /server/data released under CC0; only europarl-* files excepted)",
+      "retrieved": "2026-12-06",
+      "sha256": "7d6d591f3ac78b368f7e234c937f06e775d52dfbcf90e54fbb1476891cc046e3"
+    },
+    {
+      "path": "cv_zh-TW/taipei_city_gov.txt",
+      "url": "https://raw.githubusercontent.com/common-voice/common-voice/f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8/server/data/zh-TW/taipei_city_gov.txt",
+      "used": true,
+      "licence_as_stated": "CC0-1.0 (repository README: sentence text in /server/data released under CC0; only europarl-* files excepted)",
+      "retrieved": "2026-12-06",
+      "sha256": "c91936ce350e12bdfe7ac6cd3cd7d8e4164af360a42738c4ec3379efdfee373f"
+    },
+    {
+      "path": "cv_zh-CN/cn.txt",
+      "url": "https://raw.githubusercontent.com/common-voice/common-voice/f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8/server/data/zh-CN/cn.txt",
+      "used": false,
+      "licence_as_stated": "CC0-1.0 (repository README: sentence text in /server/data released under CC0; only europarl-* files excepted)",
+      "retrieved": "2026-12-06",
+      "sha256": "f2ff2dd62368539d1de60bc6f92c1bd2a55814817afee3772bd7264ffe253f00",
+      "excluded_reason": "is zh-TW chatlogs.txt converted to simplified; not mainland text"
+    },
+    {
+      "path": "cv_zh-CN/sentence-collector.txt",
+      "url": "https://raw.githubusercontent.com/common-voice/common-voice/f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8/server/data/zh-CN/sentence-collector.txt",
+      "used": true,
+      "licence_as_stated": "CC0-1.0 (repository README: sentence text in /server/data released under CC0; only europarl-* files excepted)",
+      "retrieved": "2026-12-06",
+      "sha256": "c3431534ec4dc0a087546c6e9f254295babec6a42f70bce738da629d41c76ca8"
+    },
+    {
+      "path": "cv_zh-CN/wiki.zh-cn.txt",
+      "url": "https://raw.githubusercontent.com/common-voice/common-voice/f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8/server/data/zh-CN/wiki.zh-cn.txt",
+      "used": true,
+      "licence_as_stated": "CC0-1.0 (repository README: sentence text in /server/data released under CC0; only europarl-* files excepted)",
+      "retrieved": "2026-12-06",
+      "sha256": "a4ca1650995b070d72cb200123d3bd592c69668cd270870cc994c08c39135050"
+    },
+    {
+      "path": "cv_zh-HK/advertise.txt",
+      "url": "https://raw.githubusercontent.com/common-voice/common-voice/f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8/server/data/zh-HK/advertise.txt",
+      "used": false,
+      "licence_as_stated": "CC0-1.0 (repository README: sentence text in /server/data released under CC0; only europarl-* files excepted)",
+      "retrieved": "2026-12-06",
+      "sha256": "3c06ee4aad350bbeb1210eb55106a86f946a2d53e7643651f27dbd845f2d3ea5",
+      "excluded_reason": "advertising copy; rights unresolved"
+    },
+    {
+      "path": "cv_zh-HK/hkgov.txt",
+      "url": "https://raw.githubusercontent.com/common-voice/common-voice/f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8/server/data/zh-HK/hkgov.txt",
+      "used": false,
+      "licence_as_stated": "CC0-1.0 (repository README: sentence text in /server/data released under CC0; only europarl-* files excepted)",
+      "retrieved": "2026-12-06",
+      "sha256": "a9430cc6e46184747b64ccc339efb4f455a0fc3888e23655aadf07d7cc0e9092",
+      "excluded_reason": "HKSAR government text (government copyright); rights unresolved"
+    },
+    {
+      "path": "cv_zh-HK/mtr.txt",
+      "url": "https://raw.githubusercontent.com/common-voice/common-voice/f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8/server/data/zh-HK/mtr.txt",
+      "used": false,
+      "licence_as_stated": "CC0-1.0 (repository README: sentence text in /server/data released under CC0; only europarl-* files excepted)",
+      "retrieved": "2026-12-06",
+      "sha256": "1ff64c1dd1ae34e93aa445193bd785fe948ab9d122ad787f3813187c799bb257",
+      "excluded_reason": "MTR announcements; donor's right to release as CC0 unresolved"
+    },
+    {
+      "path": "cv_zh-HK/sentence-collector.txt",
+      "url": "https://raw.githubusercontent.com/common-voice/common-voice/f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8/server/data/zh-HK/sentence-collector.txt",
+      "used": true,
+      "licence_as_stated": "CC0-1.0 (repository README: sentence text in /server/data released under CC0; only europarl-* files excepted)",
+      "retrieved": "2026-12-06",
+      "sha256": "0c537e9d65c1f1de10d70a1e0989d929b557628d975bf480d8b3b6fcc6291f26"
+    },
+    {
+      "path": "moj/FaLv.zip",
+      "url": "https://sendlaw.moj.gov.tw/PublicData/GetFile.ashx?DType=XML&AuData=CF",
+      "used": true,
+      "licence_as_stated": "Statutes and regulations: excluded from copyright, Copyright Act art. 9(1)(1); portal data also under 政府資料開放授權條款－第1版",
+      "retrieved": "2026-12-06",
+      "sha256": "b4b409fe84736cdc187a9ac3ed25605b5e93a8d72f90ba063d29b5950f223cbf",
+      "note": "LAWS UpdateDate 2026/11/27; zip entries dated 2026-12-05; unzip -t OK; 1351 statutes; fields used: 前言, 條文內容"
+    },
+    {
+      "path": "ntpc/news.csv",
+      "url": "https://data.ntpc.gov.tw/api/datasets/a862c802-13c7-4a67-a759-e99a1ec5e553/csv/file",
+      "used": true,
+      "licence_as_stated": "政府資料開放授權條款－第1版 (stated on the dataset page, saved as sources/meta/ntpc_portal.html); press releases are also 公文 under Copyright Act art. 9(1)(1) with art. 9(2)",
+      "retrieved": "2026-12-06",
+      "sha256": "5e0429e6bc37ff16970b1f171b56ed9ee17b789ccaca42b0baaa2d13a3dce4cb",
+      "note": "46768 records 2017-05-05..2026-12-06; parsed completely; field used: Content; SubCategory 'test' (2 records) dropped"
+    },
+    {
+      "path": null,
+      "used": false,
+      "description": "Legislative Yuan interpellation transcripts",
+      "excluded_reason": "local copy came from a third-party Hugging Face dataset, not an official release"
+    }
+  ]
+}

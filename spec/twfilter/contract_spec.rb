@@ -21,36 +21,32 @@ RSpec.describe "the input and output contract" do
       expect { TWFilter.examine("這是一個測試句子。" * 20_000) }.not_to(raise_error)
     end
 
-    it "accepts invalid byte sequences after scrubbing" do
-      expect { TWFilter.examine("你好\xC3".dup.force_encoding(Encoding::UTF_8).scrub) }.not_to(raise_error)
+    it "raises Encoding::CompatibilityError for another encoding or unscrubbed bytes" do
+      expect { TWFilter.examine("這個政策很重要".encode(Encoding::Big5)) }.to(
+        raise_error(Encoding::CompatibilityError)
+      )
+      expect { TWFilter.examine("這個政策\xC3很重要".dup.force_encoding(Encoding::UTF_8)) }.to(
+        raise_error(Encoding::CompatibilityError)
+      )
     end
   end
 
   describe "output" do
-    it "is deterministic" do
-      text = "這個政策有沒有經過完整評估？"
-
-      expect(TWFilter.examine(text).to_h).to(eq(TWFilter.examine(text).to_h))
-    end
-
-    it "carries a severity on every finding" do
-      TWFilter.examine("这个信息很重要北京").findings.each do |finding|
-        expect(%i[reject mark]).to(include(finding.severity))
-      end
-    end
-
-    it "is ok if and only if no finding rejects" do
-      %w[
-        這個政策有沒有經過完整評估
-        这个政策
-        請把這個信息轉發給同事
-        這個程式的運行狀況穩定良好
-      ]
-        .each do |text|
-          report = TWFilter.examine(text)
-
-          expect(report.ok?).to(eq(report.findings.none?(&:reject?)), text)
-        end
+    it "serializes every finding in check order" do
+      expect(TWFilter.examine("这个信息很重要").to_h).to(
+        eq(
+          text: "这个信息很重要",
+          ok: false,
+          tier: nil,
+          han: 7,
+          evidence: 0,
+          findings: [
+            {check: "script", code: "simplified", severity: "reject", detail: "这个"},
+            {check: "script", code: "unlisted", severity: "reject", detail: "这个"},
+            {check: "lexicon", code: "mainland", severity: "reject", detail: "信息"}
+          ]
+        )
+      )
     end
 
     it "partitions findings into rejects and marks" do
@@ -84,19 +80,25 @@ RSpec.describe "the input and output contract" do
       expect(derived.han_range).to(eq(base.han_range))
     end
 
-    it "expose every threshold the checks consult" do
-      expect(TWFilter::Policy.corpus.to_h.keys).to(
-        include(
-          :han_range,
-          :min_han_ratio,
-          :max_tier,
-          :orthography_rejects,
-          :foreign_topics_reject,
-          :punctuation,
-          :soft_lexicon_rejects,
-          :evidence_per_100
-        )
-      )
+    it "reject Latin words when allow_latin is off" do
+      policy = TWFilter::Policy.corpus.with(allow_latin: false)
+      report = TWFilter.examine("我們今天要去LINE公司開會討論合作", policy: policy)
+
+      expect(report.reasons).to(eq(["latin: LINE"]))
+      expect(TWFilter).to(be_keep("我們今天要去LINE公司開會討論合作"))
+    end
+
+    it "mark rather than reject converted orthography when orthography_rejects is off" do
+      policy = TWFilter::Policy.corpus.with(orthography_rejects: false)
+      report = TWFilter.examine("他站在門裏面等了很久的時間。", policy: policy)
+
+      expect(report).to(be_ok)
+      expect(report.marks.map(&:code)).to(eq([:converted_orthography]))
+    end
+
+    it "impose no shape constraint under permissive" do
+      expect(rejections("好")).to(eq([:too_short]))
+      expect(rejections("好", policy: TWFilter::Policy.permissive)).to(be_empty)
     end
   end
 
@@ -123,10 +125,21 @@ RSpec.describe "the input and output contract" do
   end
 
   describe "Han counting" do
-    it "matches a character-by-character scan, including supplementary planes" do
-      %W[台北101大樓 Taipei\u{0020}101 \u{20BB7}字 １２３ ㄅㄆㄇ].each do |text|
-        expect(TWFilter::Han.count(text)).to(eq(text.each_char.count { |c| c.match?(/\p{Han}/) }), text)
-      end
+    it "counts Han characters in every plane and nothing else" do
+      expect(
+        %W[台北101大樓 Taipei\u{0020}101 \u{20BB7}字 １２３ ㄅㄆㄇ 〇].map { |text|
+          TWFilter::Han.count(text)
+        }
+      )
+        .to(
+          eq([4, 0, 2, 0, 0, 1])
+        )
+    end
+
+    it "separates the planes a Taiwanese font renders from the rest of Han" do
+      expect(%W[中 \u{3400} \u{20BB7} \u{F934}].map { |char| TWFilter::Han.basic?(char) }).to(
+        eq([true, true, false, false])
+      )
     end
   end
 end

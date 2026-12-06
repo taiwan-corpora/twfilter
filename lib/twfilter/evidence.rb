@@ -5,6 +5,8 @@ module TWFilter
     # 沒有 V and 有沒有 V are pan-Mandarin negation and A-not-A, not the Southern Min substrate
     # perfective. One lookbehind covers both: in 有沒有看 the 有看 match is also preceded by 沒.
     NEGATED = "沒"
+    # 蛤 is also the clam in 文蛤 and 蛤蜊; as a particle it stands apart from any Han neighbour.
+    ISOLATED = %w[蛤].freeze
 
     class << self
       def count(text) = scanners.sum { |scanner| text.scan(scanner).length }
@@ -29,11 +31,19 @@ module TWFilter
           .freeze
       end
 
-      # A plain string scans faster than an equivalent regexp; only 有-initial terms need one.
+      # A plain string scans faster than an equivalent regexp; only 有-initial and isolated terms need one.
       def scanners
-        @scanners ||= terms.map { |term|
-          term.start_with?("有") ? /(?<!#{NEGATED})#{Regexp.escape(term)}/ : term
-        }.freeze
+        @scanners ||= terms
+          .map { |term|
+            if term.start_with?("有")
+              /(?<!#{NEGATED})#{Regexp.escape(term)}/
+            elsif ISOLATED.include?(term)
+              /(?<!\p{Han})#{Regexp.escape(term)}(?!\p{Han})/
+            else
+              term
+            end
+          }
+          .freeze
       end
 
       private

@@ -3,4 +3,8 @@
 /Gemfile.lock
 /pkg/
 /tmp/
-/tools/input/
+/tools/input/*
+!/tools/input/moe/
+!/tools/input/opencc/
+!/tools/input/lexicon/
+/work/

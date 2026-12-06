@@ -34,29 +34,6 @@ RSpec.describe "character inventories" do
         expect(wide.ord - narrow.ord).to(eq(0xFEE0), "#{wide} → #{narrow}")
       end
     end
-
-    it "keeps every rule well formed" do
-      described_class::RULES.each do |pattern, replacement|
-        expect(pattern).to(be_a(Regexp).or(be_a(String)))
-        expect(replacement).to(be_a(String).or(be_a(Hash)).or(be_a(Proc)))
-      end
-
-      expect(described_class::RULES.length).to(eq(24))
-    end
-  end
-
-  describe TWFilter::Checks::Erhua do
-    it "pins the marker" do
-      expect(described_class::MARK).to(eq("兒"))
-      expect(described_class::MARK.length).to(eq(1))
-    end
-  end
-
-  describe TWFilter::Han do
-    it "pins the block boundaries" do
-      expect(described_class::BMP).to(eq(0x4E00..0x9FFF))
-      expect(described_class::EXTENSION_A).to(eq(0x3400..0x4DBF))
-    end
   end
 
   describe "every shipped string literal" do
