@@ -17,6 +17,9 @@ identifiers:
     value: "10.5281/zenodo.21761465"
     description: Concept DOI, always resolving to the latest version
   - type: doi
+    value: "10.5281/zenodo.24895654"
+    description: Version DOI for release 0.2.0
+  - type: doi
     value: "10.5281/zenodo.21761466"
     description: Version DOI for release 0.1.0
 repository-code: "https://github.com/taiwan-corpora/twfilter"

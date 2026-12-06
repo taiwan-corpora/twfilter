@@ -463,8 +463,8 @@ repository, no network and no credentials. `tools/` is not part of the packaged 
 ```
 
 `10.5281/zenodo.21761465` is the concept DOI and always resolves to the latest release;
-`10.5281/zenodo.21761466` identifies release 0.1.0. The reference tables are published
-separately as
+`10.5281/zenodo.24895654` identifies release 0.2.0 and `10.5281/zenodo.21761466` release 0.1.0.
+The reference tables are published separately as
 [taiwan-corpora/twfilter-tables](https://huggingface.co/datasets/taiwan-corpora/twfilter-tables).
 
 Developed and maintained in Taipei, Taiwan by Den Patin 丁丹旭 (<hi@dpat.in>), independent researcher, linguist and software engineer.
@@ -742,7 +742,7 @@ bundle exec rake tables   # 從 tools/input/ 重新產生表格跟 manifest
 }
 ```
 
-`10.5281/zenodo.21761465` 是概念 DOI，永遠指向最新版；`10.5281/zenodo.21761466` 是 0.1.0 版。參考表格另外以
+`10.5281/zenodo.21761465` 是概念 DOI，永遠指向最新版；`10.5281/zenodo.24895654` 是 0.2.0 版，`10.5281/zenodo.21761466` 是 0.1.0 版。參考表格另外以
 [taiwan-corpora/twfilter-tables](https://huggingface.co/datasets/taiwan-corpora/twfilter-tables) 發布。
 
 由 Den Patin 丁丹旭（<hi@dpat.in>）在臺灣臺北開發與維護。獨立研究者，做語言學跟軟體工程。
