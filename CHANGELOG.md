@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 — 2026-12-13
+
+The code and tables of 1.0.0, released under a new number because RubyGems does not accept 1.0.0.
+1.0.0 is on PyPI only; nothing changes for its users. Changes against 0.2.0 are listed under 1.0.0.
+
 ## 1.0.0 — 2026-12-13
 
 Positive Taiwan evidence is now selected by measurement. Of the 144 curated terms, a term counts

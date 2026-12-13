@@ -1,6 +1,6 @@
 [project]
 name = "twfilter"
-version = "1.0.0"
+version = "1.0.1"
 description = "Taiwanese Mandarin text filter: script inventory, orthography, regional lexicon, punctuation"
 readme = "README.md"
 requires-python = ">=3.14"
