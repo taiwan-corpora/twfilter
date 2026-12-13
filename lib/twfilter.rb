@@ -32,7 +32,7 @@ module TWFilter
         findings: findings.freeze,
         tier: Checks::Script.tier_of(subject.text),
         han: subject.han,
-        evidence: Evidence.count(subject.text)
+        evidence: Evidence.count(subject.text, dominance: policy.evidence_dominance)
       )
     end
 

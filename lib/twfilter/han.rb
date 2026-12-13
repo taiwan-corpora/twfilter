@@ -4,8 +4,8 @@ module TWFilter
   module Han
     CHAR = /\p{Han}/
     RUN = /\p{Han}+/
-    # CJK Unified Ideographs and Extension A — the planes a Taiwanese font is expected to
-    # render. \p{Han} is wider; .basic? distinguishes the two.
+    # CJK Unified Ideographs and Extension A, the blocks a Taiwanese font is expected to render.
+    # \p{Han} is wider; .basic? tells them apart.
     BMP = (0x4E00..0x9FFF).freeze
     EXTENSION_A = (0x3400..0x4DBF).freeze
 

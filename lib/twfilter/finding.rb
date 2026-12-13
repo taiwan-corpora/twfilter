@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module TWFilter
-  # Offending items quoted in a finding detail. The check fires on all of them; this only
-  # bounds log width.
+  # Bounds log width only; the check still fires on every offending item.
   DETAIL_SAMPLE = 4
 
   Finding = Data.define(:check, :code, :severity, :detail) do

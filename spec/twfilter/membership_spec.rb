@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../../tools/evidence/statistics"
+
 # Each table answers one question, and answering it wrongly costs either Taiwanese text or
 # purity. These are the membership rules stated in NOTICES.md, enforced against the shipped
 # data so a table cannot drift away from the rule that justifies it.
@@ -136,25 +138,39 @@ RSpec.describe "table membership" do
     end
   end
 
-  describe "the positive evidence tables" do
-    it "assigns each term to exactly one table" do
-      counts = %w[taiwan_lexicon.txt taiwan_particles.txt taiwan_markers.txt taiwan_grammar.txt]
-        .flat_map { |table| TWFilter::Tables.rows(table) }
-        .tally
+  describe "taiwan_evidence.tsv" do
+    let(:statistics) { TWFilter::Evidence.statistics }
 
-      expect(counts.select { |_, n| n > 1 }).to(be_empty)
+    it "lists each curated term once" do
+      expect(statistics.map(&:first).tally.select { |_, n| n > 1 }).to(be_empty)
+      expect(statistics.map { |row| row[TWFilter::Evidence::GROUP] }.tally).to(
+        eq("lexicon" => 51, "particles" => 7, "markers" => 66, "grammar" => 20)
+      )
+    end
+
+    it "states ratios that follow from its counts" do
+      offenders = statistics.reject { |row| EvidenceStatistics.row(row.first(EvidenceStatistics::COUNTS)) == row }
+
+      expect(offenders).to(be_empty, offenders.first(3).inspect)
+    end
+
+    it "flags as introduced exactly the terms whose converter ratio reaches the threshold" do
+      flagged, clean = statistics.partition { |row| row[TWFilter::Evidence::INTRODUCED] == "yes" }
+
+      expect(flagged.map { |row| Float(row[9]) }.min).to(be >= EvidenceStatistics::INTRODUCED_AT)
+      expect(clean.map { |row| Float(row[9]) }.max).to(be < EvidenceStatistics::INTRODUCED_AT)
     end
 
     it "holds one character per sentence-final particle" do
-      offenders = TWFilter::Tables.rows("taiwan_particles.txt").reject { |term| term.length == 1 }
+      offenders = statistics.select { |row| row[TWFilter::Evidence::GROUP] == "particles" && row.first.length != 1 }
 
       expect(offenders).to(be_empty, offenders.inspect)
     end
 
     it "counts 有 + V only when the 有 is not negated" do
-      expect(TWFilter::Evidence.count("我昨天有去")).to(eq(1))
-      expect(TWFilter::Evidence.count("我昨天沒有去")).to(eq(0))
-      expect(TWFilter::Evidence.count("你昨天有沒有去")).to(eq(0))
+      expect(TWFilter::Evidence.count("我昨天有看")).to(eq(1))
+      expect(TWFilter::Evidence.count("我昨天沒有看")).to(eq(0))
+      expect(TWFilter::Evidence.count("你昨天有沒有看")).to(eq(0))
     end
   end
 end

@@ -51,6 +51,15 @@ RSpec.describe TWFilter::Punctuation do
       expect(normalize("真的嗎？？？", collapse_repeats: false)).to(eq("真的嗎？？？"))
     end
 
+    it "composes to NFC, rewrites every occurrence and trims the ends" do
+      expect(normalize("cafe\u{0301}")).to(eq("caf\u{00E9}"))
+      expect(normalize("你好,世界,再見.")).to(eq("你好，世界，再見。"))
+      expect(normalize("真的嗎？？？好啊！！！")).to(eq("真的嗎？好啊！"))
+      expect(normalize("  你好  ")).to(eq("你好"))
+      expect(normalize(nil)).to(eq(""))
+      expect(normalize("＃標籤＄１００［註］")).to(eq("#標籤$100[註]"))
+    end
+
     it "canonicalises the wave dash" do
       expect(normalize("三〜五天")).to(eq("三～五天"))
     end
@@ -73,6 +82,17 @@ RSpec.describe TWFilter::Punctuation do
     it "narrows the inventory under the strict setting" do
       expect(described_class.offenders("三～五天", punctuation: :wide)).to(be_empty)
       expect(described_class.offenders("三～五天", punctuation: :strict)).to(eq(["～"]))
+    end
+
+    it "lists each offending character once" do
+      expect(described_class.offenders("你好★★世界")).to(eq(["★"]))
+    end
+  end
+
+  describe ".acceptable?" do
+    it "judges against the wide inventory unless told otherwise" do
+      expect(described_class.acceptable?("～")).to(be(true))
+      expect(described_class.acceptable?("～", set: described_class::SETS.fetch(:strict))).to(be(false))
     end
   end
 end

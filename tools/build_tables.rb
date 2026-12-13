@@ -6,6 +6,8 @@ require "json"
 require "pathname"
 require "set"
 
+require_relative "evidence/statistics"
+
 SELF = Pathname(__dir__)
 ROOT = SELF.parent
 INPUT = SELF.join("input")
@@ -20,6 +22,11 @@ def characters(path)
   usable, dropped = rows.partition { |row| row.length == 1 && row.match?(/\p{Han}/) }
   warn("  #{path.basename}: dropped #{dropped.length} unassigned code points") if dropped.any?
   usable
+end
+
+def with_unified_forms(chart, held = Set.new)
+  listed = held + chart
+  chart + chart.map { |char| char.unicode_normalize(:nfc) }.uniq.reject { |char| listed.include?(char) }
 end
 
 EMITTED = Set.new
@@ -77,25 +84,6 @@ MAINLAND_EXCEPTIONS = {
   "視圖" => %w[透視圖]
 }.freeze
 
-TAIWAN_MARKERS = %w[
-  中華民國 交通部 便利商店 健保 僑委會 內政部 勞保 南投 台中 台北 台南 台東 台灣 台鐵 司法院 嘉義
-  國中 國小 國防部 基隆 學測 宜蘭 屏東 彰化 悠遊卡 戶政 技專校院 指考 教育部 文化部 新北 新台幣
-  新竹 新臺幣 會考 桃園 民國 澎湖 環保署 監察院 立法院 統一發票 統測 經濟部 縣市政府 總統府 考試院 臺中
-  臺北 臺南 臺東 臺灣 花蓮 苗栗 行政院 衛福部 農委會 鄉鎮市 里長 金管會 金門 陸委會 雲林 馬祖 高職 高雄
-].freeze
-
-TAIWAN_LEXICON = %w[
-  伺服器 便當 光碟 公車 冷氣 列印 叫車 品質 宵夜 寬頻 寮國 專案 幼稚園 影印 影片 捷運 早安 智慧型手機
-  桌上型電腦 機車 水準 泡麵 滑鼠 硬碟 硬體 程式 筆記型電腦 管道 簡訊 紐西蘭 網路 網際網路 義大利 腳踏車
-  螢幕 行動電話 視訊 計程車 記憶體 資料庫 資訊 超商 身分證 軟體 部落格 錄影 隨身碟 雪梨 雷射 鳳梨 貓熊
-].freeze
-
-TAIWAN_PARTICLES = %w[咧 唷 喔 囉 欸 蛤 齁].freeze
-
-TAIWAN_GRAMMAR = %w[
-  好好吃 好好玩 就醬 很會 有來 有做 有到 有去 有吃 有在 有寫 有帶 有想 有拿 有玩 有看 有給 有聽 有說 有買
-].freeze
-
 ERHUA = %w[玩兒 事兒 點兒].freeze
 
 ERHUA_HEADED = %w[兒子 兒女 兒孫 兒媳 兒童 兒歌 兒戲 兒時 兒科 兒麻 兒福 兒少 兒茶 兒臂 兒藝].freeze
@@ -108,10 +96,15 @@ def by_taiwan_attestation(rows) = rows.each_with_index.sort_by { |row, index| [-
 
 OUT.mkpath
 warn("character tables")
-emit("moe_common.txt", characters(INPUT.join("moe/moe4808.json")))
-emit("moe_secondary.txt", characters(INPUT.join("moe/moe_next6343.json")))
-emit("moe_rare.txt", characters(INPUT.join("moe/moe_rare.json")))
-emit("moe_exception.txt", characters(INPUT.join("moe/moe_exception.json")))
+common = with_unified_forms(characters(INPUT.join("moe/moe4808.json")))
+exception = with_unified_forms(characters(INPUT.join("moe/moe_exception.json")))
+held = common.to_set + exception + ADMITTED_UNCHARTED
+secondary = with_unified_forms(characters(INPUT.join("moe/moe_next6343.json")), held)
+rare = with_unified_forms(characters(INPUT.join("moe/moe_rare.json")), held + secondary)
+emit("moe_common.txt", common)
+emit("moe_secondary.txt", secondary)
+emit("moe_rare.txt", rare)
+emit("moe_exception.txt", exception)
 emit("admitted_uncharted.txt", sorted(ADMITTED_UNCHARTED))
 emit("simplified_only.txt", simplified_only.to_a.sort)
 emit("variants_used_in_taiwan.txt", VARIANTS_USED_IN_TAIWAN.to_a.sort)
@@ -129,10 +122,11 @@ emit("foreign_topics.txt", sorted(lines(INPUT.join("lexicon/foreign_topics.txt")
 emit("mainland_exceptions.tsv", MAINLAND_EXCEPTIONS.sort.map { |term, allowed| [term, *allowed].join("\t") })
 
 warn("evidence and erhua tables")
-emit("taiwan_markers.txt", sorted(TAIWAN_MARKERS))
-emit("taiwan_lexicon.txt", sorted(TAIWAN_LEXICON))
-emit("taiwan_particles.txt", sorted(TAIWAN_PARTICLES))
-emit("taiwan_grammar.txt", sorted(TAIWAN_GRAMMAR))
+EVIDENCE_GROUPS = %w[lexicon particles markers grammar].freeze
+curated = EVIDENCE_GROUPS.flat_map { |group| sorted(lines(INPUT.join("evidence/#{group}.txt"))).map { |term| [term, group] } }
+counted = lines(INPUT.join("evidence/counts.tsv")).to_h { |line| [line.split("\t", 3).first(2), line] }
+abort("counts.tsv does not match the curated evidence lists") unless counted.keys.sort == curated.sort
+emit("taiwan_evidence.tsv", EvidenceStatistics.rows(curated.map { |key| counted.fetch(key) }).map { |row| row.join("\t") })
 emit("erhua.txt", sorted(ERHUA))
 emit("erhua_headed.txt", sorted(ERHUA_HEADED))
 
@@ -149,7 +143,7 @@ OUT.join(MANIFEST).write("#{JSON.pretty_generate({"version" => VERSION, "tables"
 warn(format("  %-30s %6d tables", MANIFEST, tables.length))
 
 inputs = INPUT
-  .glob("{moe,opencc,lexicon}/*")
+  .glob("{moe,opencc,lexicon,evidence}/*")
   .sort
   .to_h { |path| [path.relative_path_from(INPUT).to_s, Digest::SHA256.hexdigest(path.read)] }
 

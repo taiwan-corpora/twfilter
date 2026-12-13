@@ -70,6 +70,7 @@ module TWFilter
     attr_reader wenyan_max_density: ::Float
     attr_reader block_tolerance: ::Float
     attr_reader evidence_per_100: ::Float
+    attr_reader evidence_dominance: ::Numeric
 
     def self.corpus: () -> Policy
     def self.publishable: () -> Policy
@@ -133,15 +134,25 @@ module TWFilter
   end
 
   module Evidence
+    TABLE: ::String
+    DOMINANCE: ::Float
+    MIN_DOMINANCE: ::Float
+    COLUMNS: ::Integer
+    TERM: ::Integer
+    GROUP: ::Integer
+    INTRODUCED: ::Integer
+    RATIO: ::Integer
     NEGATED: ::String
     ISOLATED: ::Array[::String]
 
-    def self.count: (::String) -> ::Integer
-    def self.per_100: (::String) -> ::Float
-    def self.hits: (::String) -> ::Array[::String]
+    def self.count: (::String, ?dominance: ::Numeric) -> ::Integer
+    def self.per_100: (::String, ?dominance: ::Numeric) -> ::Float
+    def self.hits: (::String, ?dominance: ::Numeric) -> ::Array[::String]
     def self.markers: (::String) -> ::Array[::String]
-    def self.terms: () -> ::Array[::String]
-    def self.scanners: () -> ::Array[::String | ::Regexp]
+    def self.terms: (?dominance: ::Numeric) -> ::Array[::String]
+    def self.scanners: (?dominance: ::Numeric) -> ::Array[::String | ::Regexp]
+    def self.statistics: () -> ::Array[::Array[::String]]
+    def self.threshold: (untyped) -> ::Float
     def self.reset!: () -> void
   end
 

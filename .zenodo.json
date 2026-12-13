@@ -1,10 +1,10 @@
 {
-  "title": "twfilter: Taiwanese Mandarin variety identification",
-  "description": "<p>Checks traditional-script Chinese text for features of varieties other than Taiwanese Mandarin (cmn-Hant-TW): simplified script, mainland traditional orthography, character inventory against the three 教育部 standard charts obtained via 全字庫 CNS 11643, mainland, Hong Kong and written-Cantonese lexical markers, and erhua. Counts positive Taiwan evidence. Every check reports typed findings.</p><p>The reference tables are derived from inputs in the repository by a reproducible build. Pure Ruby, no runtime dependencies, deterministic output.</p>",
+  "title": "twfilter: Taiwanese Mandarin text filter",
+  "description": "<p>Checks traditional-script Chinese text for features of varieties other than Taiwanese Mandarin (cmn-Hant-TW): simplified script, mainland traditional orthography, character inventory against the three 教育部 standard charts obtained via 全字庫 CNS 11643, mainland, Hong Kong and written-Cantonese lexical markers, and erhua. Counts positive Taiwan evidence, using only terms that OpenCC s2twp does not introduce and that are measurably more frequent in Taiwanese than in mainland text. Every check reports typed findings. The checks judge script, orthography and lexicon, not the origin of a text.</p><p>The reference tables are derived from inputs in the repository by a reproducible build. Pure Ruby, no runtime dependencies, deterministic output. A Python package with identical output ships the same tables.</p><p>The code is MIT; the bundled tables are MIT AND Apache-2.0 AND OGDL-Taiwan-1.0 (OpenCC-derived tables and the 教育部 charts from 全字庫), as NOTICES.md records per table.</p>",
   "upload_type": "software",
   "license": "MIT",
   "access_right": "open",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "language": "eng",
   "creators": [
     {

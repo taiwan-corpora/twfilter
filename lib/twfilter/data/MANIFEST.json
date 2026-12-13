@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "1.0.0",
   "tables": {
     "admitted_uncharted.txt": {
       "rows": 1,
@@ -46,8 +46,8 @@
       "sha256": "9f9e62c0949845e6925c400b75d887a40b8bb0a6ef5e0d9596674033c4ba06fe"
     },
     "moe_rare.txt": {
-      "rows": 18356,
-      "sha256": "1c977e350b1f05edbaf416e55101308e18f5094f5a0dcbdd226985645ee0e34c"
+      "rows": 18374,
+      "sha256": "2a9ddfe66bb2f3827bedad89ebb19e963191d2a751d475b24ceced1f0615899d"
     },
     "moe_secondary.txt": {
       "rows": 6343,
@@ -61,21 +61,9 @@
       "rows": 3785,
       "sha256": "3fe3435085f1a30635a209e47c248737a02c12a4fe555dd6a5e79932ab477868"
     },
-    "taiwan_grammar.txt": {
-      "rows": 20,
-      "sha256": "75883c2ea49680a5742d9e96d4a957389b5ec7d4230ee5c999f3736e7907a04f"
-    },
-    "taiwan_lexicon.txt": {
-      "rows": 51,
-      "sha256": "2660534604ee7c3116c9ccf0ca2a18b50dc4187bd33703c84ed9598877195dad"
-    },
-    "taiwan_markers.txt": {
-      "rows": 66,
-      "sha256": "ba5f9207bc921bfac3f77cb5f8743fd4e7ae013da222df4a66390eaf7e1a3cef"
-    },
-    "taiwan_particles.txt": {
-      "rows": 7,
-      "sha256": "5b67a3e12d0f90b05ec888188258749e2841b81ee3dc495084eefebfe4324eb2"
+    "taiwan_evidence.tsv": {
+      "rows": 144,
+      "sha256": "222d69aa88c1bd00438f2e85f4a905a19a71bd6e4b6b2fee81ef447667fd897b"
     },
     "variants_used_in_taiwan.txt": {
       "rows": 16,

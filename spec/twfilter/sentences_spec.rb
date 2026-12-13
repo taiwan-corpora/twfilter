@@ -25,8 +25,21 @@ RSpec.describe TWFilter::Sentences do
       expect(split("他來了；我走了。", clause: false)).to(eq(["他來了；我走了。"]))
     end
 
+    it "returns nothing for empty, blank or terminator-only gaps" do
+      expect(split("")).to(eq([]))
+      expect(split(nil)).to(eq([]))
+      expect(split(" \n\t ")).to(eq([]))
+      expect(split("我來了。  他走了。")).to(eq(["我來了。", "他走了。"]))
+      expect(split("我 \n\t 來了。")).to(eq(["我 來了。"]))
+      expect(split("我  來  了。")).to(eq(["我 來 了。"]))
+    end
+
     it "keeps a trailing fragment that carries no terminator" do
       expect(split("我來了。他還在路上")).to(eq(["我來了。", "他還在路上"]))
+    end
+
+    it "trims the whitespace around a trailing fragment" do
+      expect(split("你好。再見  ")).to(eq(["你好。", "再見"]))
     end
 
     it "does not break inside a run of terminators" do
@@ -45,22 +58,48 @@ RSpec.describe TWFilter::Sentences do
       expect(split(text).join).to(eq(text))
     end
 
-    it "runs in time linear in document length" do
+    it "runs in time linear in document length, by the fastest of 7 runs at 1x and 8x" do
       unit = "這是一個測試句子，用來量測分句的速度。"
-      small = timed { split(unit * 2_000) }
-      large = timed { split(unit * 8_000) }
+      small = fastest { split(unit * 1_000) }
+      large = fastest { split(unit * 8_000) }
 
-      expect(large / [small, 1e-6].max).to(be < 12.0)
+      expect(large / [small, 1e-6].max).to(be < 24.0)
+    end
+  end
+
+  describe ".terminal?" do
+    it "is true only when the text ends in a terminator" do
+      expect(%w[好。 好！ 好？ 好…… 好‼ 好⁉].map { |text| described_class.terminal?(text) }).to(
+        all(be(true))
+      )
+      expect(["好；", "好」", "好。」", "好", ""].map { |text| described_class.terminal?(text) }).to(
+        all(be(false))
+      )
     end
   end
 
   describe ".shaped?" do
+    it "rejects empty text" do
+      expect(described_class).not_to(be_shaped(""))
+      expect(described_class).not_to(be_shaped("", policy: TWFilter::Policy.permissive))
+    end
+
+    it "includes both ends of the han range and the ratio threshold" do
+      expect(described_class).to(be_shaped("我們去公園走"))
+      expect(described_class).to(be_shaped("好" * 60))
+      expect(described_class).not_to(be_shaped("好" * 61))
+      expect(described_class).to(be_shaped("我們今天下午去公園散步了嗎abcdefg"))
+      expect(described_class).not_to(be_shaped("我們今天下午去公園散步了嗎abcdefgh"))
+    end
+
     it "applies the han count and ratio of the policy" do
       expect(described_class).to(be_shaped("這個政策有沒有經過完整的評估？"))
       expect(described_class).not_to(be_shaped("好。"))
       expect(described_class).not_to(be_shaped("abcdefghijklmnop 你好嗎？"))
     end
   end
+
+  def fastest(repeats = 7, &) = Array.new(repeats) { timed(&) }.min
 
   def timed
     started = Process.clock_gettime(Process::CLOCK_MONOTONIC)

@@ -1,5 +1,133 @@
 # Changelog
 
+## 1.0.0 — 2026-12-13
+
+Positive Taiwan evidence is now selected by measurement. Of the 144 curated terms, a term counts
+only if OpenCC `s2twp` does not introduce it and it is at least `evidence_dominance` times as
+frequent in Taiwanese text as its simplified form in mainland text. At the default 3.0, 71 terms
+count; at 2.0, 91. Converted mainland text kept by a block-level pipeline falls from 31.52 % to
+1.72 %.
+
+Share of sentences kept by twpipeline 1.0.0's stages 01–09, evidence counted sentence by
+sentence, no domain gate, HPLT 3.0, on the held-out half of sites (CRC-32 of the site odd; the
+thresholds were derived on the even half):
+
+| run                                                         | 0.2.1 (144 terms) | 1.0.0 at 2.0 | 1.0.0 at 3.0 |
+| ----------------------------------------------------------- | ----------------: | -----------: | -----------: |
+| Taiwan: `cmn_Hant`, `.tw` hosts                             |           22.41 % |      16.87 % |      15.02 % |
+| converted China: `cmn_Hans`, `.cn` hosts (1 in 20), `s2twp` |           31.52 % |       3.55 % |       1.72 % |
+| converted Taiwan-hosted Simplified: `cmn_Hans`, `.tw` hosts |           33.06 % |      10.60 % |       6.89 % |
+| China Traditional: `cmn_Hant`, `.cn` hosts (1 in 10)        |            1.01 % |       0.41 % |       0.36 % |
+| Macau: `cmn_Hant`, `.mo` hosts                              |           20.47 % |      13.98 % |      11.96 % |
+
+The 0.2.1 column comes from an earlier run on the same sources, with block evidence counted
+over the joined window as 0.2.1 does. Counted that way, the 1.0.0 columns differ from the
+per-sentence count by at most 0.01 point (Macau at 2.0: 13.97 %).
+
+- `taiwan_evidence.tsv` replaces `taiwan_lexicon.txt`, `taiwan_particles.txt`,
+  `taiwan_markers.txt` and `taiwan_grammar.txt`. One row per curated term: term, group, the
+  OpenCC `t2s` form, its count and the sentence total in Taiwanese, original mainland and
+  converted mainland text, the converter ratio, the introduced flag (converter ratio ≥ 2.000)
+  and the dominance. Rates are per 1 000 sentences with 0.001 added before dividing. Counts
+  only, no text
+- 33 terms are introduced by the converter: the 31 OpenCC `TWPhrases` outputs among the
+  curated lexicon (伺服器, 列印, 軟體, 網路, 資訊, …) and 雷射, 筆記型電腦. None counts at any
+  threshold
+- `Policy#evidence_dominance` (default 3.0, at least 1.0, otherwise `ArgumentError`; Python
+  `ValueError`). `Evidence.count`, `per_100`, `hits`, `terms` and `scanners` take
+  `dominance:`; the selection is cached per threshold. `Evidence.statistics` returns the
+  table rows, `Evidence.threshold` validates a value. `Evidence.markers` still reports every
+  curated institution and place. In Python `Evidence.terms` and `Evidence.scanners` are
+  methods
+- `Block.judge` counts evidence per sentence and sums the counts. Over the joined window a term
+  could span two sentences: 我們明天要去臺 + 南找朋友吃飯。 counted 臺南
+- `tools/evidence/count.py` counts the curated terms (`tools/input/evidence/*.txt`) in three
+  JSON Lines corpora, half A of sites only, and writes `tools/input/evidence/counts.tsv`;
+  `tools/evidence/statistics.rb` holds the converter threshold, the smoothing and the rate unit
+  as constants and is run by `tools/build_tables.rb`. The counts reproduce the measurement
+  exactly (144 of 144 terms, all three corpora)
+- Table validation gains the `:evidence` shape: 12 fields, `yes` or `no`, a decimal dominance
+- 18 tables (was 21); table digest `945e46e2c4042173`
+- `tools/dataset_tables.py` (pyarrow, through uv) writes the tables into a checkout of the
+  dataset, each with a Parquet file of named, typed columns in `data/`, and with `--check`
+  fails when a table differs from the gem's or a Parquet file does not reproduce its table
+  byte for byte; CI runs it
+- Rejected: counting the 33 introduced terms only next to a term the converter cannot produce.
+  It kept almost no Taiwanese text and more converted mainland text than the plain rule
+
+Character tables, tests and the Python package, measured on the evaluation set of 0.2.0
+(`tools/benchmark/`, all 515 306 rows) and on 349 357 092 sentence records of a Taiwanese web
+crawl, accepted and rejected alike:
+
+- The 罕用 chart lists 29 characters at CJK compatibility code points (U+2F800–U+2FA1F).
+  Since 0.2.0 the checks see their NFC form, and for 18 of them the unified form was in no
+  table, so a text containing one was rejected as `unlisted` although the chart lists the
+  character: 徚 尢 㭉 𧃒 㡼 𧙧 𠭣 梎 𤲒 㿼 䪲 𩒖 㬈 𩅅 䵖 𦇚 𪄅 䳸
+- `tools/build_tables.rb` adds the NFC form of every chart character to the tier the chart
+  assigns, unless that tier or a more common one already holds it. The 18 unified forms are
+  appended to `moe_rare.txt` (18 374 rows); the chart rows keep their order and code points.
+  Of the other 11, nine unified forms are already in the 罕用 chart, 夆 stays 次常用 and 爨
+  stays 常用
+- Correction to the 0.2.0 entry: NFC maps the compatibility ideographs of both U+F900–U+FAFF
+  and the supplement U+2F800–U+2FA1F to unified characters, not those of the first block only
+- A spec checks that the NFC form of every character in every tier table is accepted at its
+  tier or a more common one
+- Python package `twfilter` in `python/`, for Python 3.14 or later, with the same tables. Over
+  all 515 306 rows of the evaluation set its output under
+  `corpus`, `publishable` and `permissive`, `normalize`, `sentences` and `tier` is byte for byte
+  that of the gem, as is `Block.judge` on all 1 722 windows of 300 rows per source; a fixture of
+  cases generated from the specs and the tables by `tools/conformance/cases.rb` keeps the two in
+  step
+- Every code the gem emits is tested on both sides of each threshold, in Ruby and in Python:
+  5/6 and 60/61 Han characters under `corpus`, 40/41 under `publishable`, a Han ratio exactly
+  at 0.65 and 0.70 against 0.62 and 0.67, literary density 0.050 against 0.051 at 2 hits, 7/8
+  Han characters and 1/2 hits; empty, ASCII-whitespace, ideographic-space and
+  punctuation-only input; NFC and NFD spellings; fullwidth digits and letters; kana, Hangul,
+  Cyrillic and emoji; Extension B characters inside and outside the 罕用 chart; the 18 罕用
+  characters above at both code points. Further specs pin finding details, check names, the
+  table digest, cache resets after a table change and row validation. Specs 139 → 262
+  examples; 349 Python tests
+- Branch coverage of `lib/` 90.1 % (128 of 142) → 98.0 % (146 of 149), lines 100 %. The 3
+  branches left cannot be reached: the implicit `else` of two exhaustive `case … in`, and the
+  fallback in `Subject.normalize` for text whose NFC per grapheme cluster differs from its
+  whole NFC, which no input produces under Unicode 17.0 (all 968² pairs of combining marks
+  after 8 bases, and every composition pair with every mark between, were tried). Python
+  package: lines 98.7 %, branches 95.8 % (297 of 310)
+- Mutation score (mutant 0.17.1, every spec run against every subject): 87.04 % → 97.24 % of
+  4 350 mutants killed (4 230, no timeouts)
+- The number-formatting cases of the fixture also cover 3 164 values from 5e-324 to the largest
+  double, on which the Python port of `format("%.Nf")` matches Ruby
+- The README, `CITATION.cff`, `.zenodo.json` and the gemspec state that the checks judge script,
+  orthography and lexicon, not the origin of a text. The citation title is now "twfilter:
+  Taiwanese Mandarin text filter", the gemspec no longer calls the checks provenance analysis,
+  `NOTICES.md` covers the Python package, and both READMEs list the table sources with their
+  terms and document the conformance fixture
+- `Block.judge` computes its evidence floor in floating point, so `evidence_per_100: 1` and
+  `1.0` give the same verdict. Integer division had kept a window of 150 sentences with one
+  evidence hit under `1` and dropped it under `1.0`. The default is a float; no default verdict
+  changes
+- `han_range` accepts a beginless or an endless range (`..60`, `6..`; `None` at either end in
+  Python). A beginless range raised `RangeError` on a span above its upper bound
+- A finding detail quotes each offending grapheme cluster once: `e` followed by two combining
+  acutes was quoted twice. In the conformance fixture 20 of 25 633 shared cases change, all of
+  them `junk_characters` details on input that is not in NFC; no verdict, code or severity
+  changes
+- The linear-time specs compare the fastest of 7 runs at 1× and 8× the input against a bound of
+  24 (quadratic time gives 64), in place of one run each at 1× and 4× against 12
+
+Evaluation set: 4 verdicts change under `corpus`, all native press releases moving from
+rejected to accepted (2 dev, 2 test). None is in the sampled test part, so the acceptance
+table of 0.2.0 is unchanged. Each contains 尢其, a misspelling of 尤其, with the unified 尢
+(U+5C22), which 0.1.0 rejected as well. Under `publishable` the same 4 stay rejected, with
+`above_tier` in place of `unlisted`. No other verdict changes and no sentence is newly
+rejected. Native `unlisted` rejections: 1 701 → 1 697. No row contains one of the 18
+compatibility code points.
+
+Web crawl: 812 records contain one of the 18 unified characters (尢 797, 徚 14, 䳸 1) and
+none a compatibility code point. Under `corpus`, 770 change from rejected to accepted and
+none the other way. 329 of them contain 尢其; informal writing also uses 尢 for the zhuyin
+letter ㄤ (水尢, ㄎㄧ尢). The 10 with 徚 are garbled text in which it stands for 得.
+
 ## 0.2.0 — 2026-12-06
 
 Measured on an evaluation set rebuilt from official public sources (`tools/benchmark/`):

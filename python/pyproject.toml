@@ -1,0 +1,76 @@
+[project]
+name = "twfilter"
+version = "1.0.0"
+description = "Taiwanese Mandarin text filter: script inventory, orthography, regional lexicon, punctuation"
+readme = "README.md"
+requires-python = ">=3.14"
+license = "MIT AND Apache-2.0 AND OGDL-Taiwan-1.0"
+license-files = ["LICENSE", "NOTICES.md", "licenses/APACHE-2.0.txt"]
+authors = [{ name = "Den Patin 丁丹旭", email = "hi@dpat.in" }]
+keywords = [
+  "Taiwanese Mandarin",
+  "Traditional Chinese",
+  "cmn-Hant-TW",
+  "corpus linguistics",
+  "text filtering",
+  "orthography",
+  "language variety identification",
+  "punctuation",
+  "sentence segmentation",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Natural Language :: Chinese (Traditional)",
+  "Natural Language :: English",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+  "Topic :: Text Processing :: Filters",
+  "Topic :: Text Processing :: Linguistic",
+  "Typing :: Typed",
+]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/taiwan-corpora/twfilter"
+Changelog = "https://github.com/taiwan-corpora/twfilter/blob/main/CHANGELOG.md"
+Issues = "https://github.com/taiwan-corpora/twfilter/issues"
+Tables = "https://huggingface.co/datasets/taiwan-corpora/twfilter-tables"
+
+[dependency-groups]
+dev = ["mypy>=2.4.1", "pyright>=1.1.414", "pytest>=9.2", "ruff>=0.17.7"]
+
+[build-system]
+requires = ["uv_build>=0.13.14,<0.14"]
+build-backend = "uv_build"
+
+[tool.ruff]
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = ["COM812", "CPY001"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D1", "PLR2004", "RUF001", "S101", "S603"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+
+[tool.pyright]
+include = ["src", "tests"]
+typeCheckingMode = "strict"
+pythonVersion = "3.14"
+
+[tool.pytest]
+testpaths = ["tests"]
+addopts = ["--strict-markers"]

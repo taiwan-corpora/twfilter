@@ -136,6 +136,13 @@ RSpec.describe "the input and output contract" do
         )
     end
 
+    it "returns maximal Han runs and the Han share of the code points" do
+      expect(TWFilter::Han.runs("臺北101大樓\u{20BB7}字")).to(eq(["臺北", "大樓\u{20BB7}字"]))
+      expect(TWFilter::Han.runs("LINE")).to(eq([]))
+      expect(TWFilter::Han.ratio("臺北ab")).to(eq(0.5))
+      expect(TWFilter::Han.ratio("")).to(eq(0.0))
+    end
+
     it "separates the planes a Taiwanese font renders from the rest of Han" do
       expect(%W[中 \u{3400} \u{20BB7} \u{F934}].map { |char| TWFilter::Han.basic?(char) }).to(
         eq([true, true, false, false])

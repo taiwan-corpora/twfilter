@@ -8,6 +8,16 @@ RSpec.describe TWFilter::Subject do
     expect(TWFilter.tier("\u{F934}師")).to(eq(0))
   end
 
+  it "takes the corpus policy unless told otherwise" do
+    expect(described_class.new("好").policy).to(eq(TWFilter::Policy.corpus))
+  end
+
+  it "leaves text in an encoding other than UTF-8 as it is" do
+    text = "東京".encode(Encoding::Shift_JIS)
+
+    expect(described_class.new(text).text).to(equal(text))
+  end
+
   it "returns the caller's text unchanged" do
     expect(TWFilter.examine(compatibility).text).to(eq(compatibility))
   end
@@ -27,6 +37,34 @@ RSpec.describe TWFilter::Subject do
       all(satisfy { |detail| detail.nil? || text.include?(detail) || detail.match?(/\A\d/) })
     )
     expect(report.findings.find { |entry| entry.code == :mainland }.detail).to(eq("信息"))
+  end
+
+  it "returns a fragment it cannot locate, or an empty one, as given" do
+    subject = described_class.new("這是cafe\u{0301}的說明")
+
+    expect(subject.original("不在這裡")).to(eq("不在這裡"))
+    expect(subject.original("")).to(eq(""))
+    expect(subject.original("caf\u{00E9}")).to(eq("cafe\u{0301}"))
+  end
+
+  it "searches and measures the NFC form" do
+    subject = described_class.new("這是cafe\u{0301}")
+
+    expect(subject.include?("caf\u{00E9}")).to(be(true))
+    expect(subject.include?("cafe")).to(be(false))
+    expect(subject.ratio).to(eq(2.fdiv(6)))
+    expect(described_class.new("").ratio).to(eq(0.0))
+  end
+
+  it "lists the characters of the NFC form" do
+    expect(described_class.new("臺北cafe\u{0301}").chars).to(eq(["臺", "北", "c", "a", "f", "\u{00E9}"]))
+  end
+
+  it "maps a cluster whose NFC form is longer than one character" do
+    expect(
+      TWFilter.examine("e\u{0344}的信息系統說明文件").findings.find { |entry| entry.code == :mainland }.detail
+    )
+      .to(eq("信息"))
   end
 
   it "leaves text that is already in NFC untouched" do

@@ -13,7 +13,8 @@ module TWFilter
 
       reports = window.map { |line| TWFilter.examine(line, policy: policy) }
       return [] if reports.count { |report| !report.ok? } > policy.block_tolerance * window.length
-      return [] if Evidence.count(window.join) < policy.evidence_per_100 * window.length / 100
+      evidence = window.sum { |line| Evidence.count(line.to_s, dominance: policy.evidence_dominance) }
+      return [] if evidence < (policy.evidence_per_100 * window.length).fdiv(100)
 
       reports.filter_map { |report| report.text if report.ok? }
     end

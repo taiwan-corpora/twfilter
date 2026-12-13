@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "twfilter: Taiwanese Mandarin variety identification"
+title: "twfilter: Taiwanese Mandarin text filter"
 message: "If you use this software or its reference tables, please cite it."
 type: software
 authors:
@@ -29,8 +29,12 @@ abstract: >-
   Checks traditional-script Chinese text for features of varieties other than Taiwanese
   Mandarin (cmn-Hant-TW): simplified script, mainland traditional orthography, character
   inventory against the 教育部 standard charts, mainland, Hong Kong and written-Cantonese
-  lexical markers, and erhua. Counts positive Taiwan evidence. Every check reports typed
-  findings.
+  lexical markers, and erhua. Counts positive Taiwan evidence, using only terms that OpenCC
+  s2twp does not introduce and that are measurably more frequent in Taiwanese than in
+  mainland text. Every check reports typed findings. The checks judge script, orthography and
+  lexicon, not the origin of a text. A Python package with identical output ships the same
+  tables. The code is MIT; the bundled tables are MIT AND Apache-2.0 AND OGDL-Taiwan-1.0
+  (OpenCC-derived tables and the 教育部 charts from 全字庫), as NOTICES.md records per table.
 keywords:
   - Taiwanese Mandarin
   - language variety identification
@@ -38,5 +42,5 @@ keywords:
   - orthography
   - Chinese
 license: MIT
-version: 0.2.0
-date-released: "2026-12-06"
+version: 1.0.0
+date-released: "2026-12-13"

@@ -1,6 +1,11 @@
 {
-  "version": "0.2.0",
+  "version": "1.0.0",
   "inputs": {
+    "evidence/counts.tsv": "31c9f4b57109a2abeb2603fd9df8846efd65fbc9af60ddc7dc1fcd838c814c66",
+    "evidence/grammar.txt": "75883c2ea49680a5742d9e96d4a957389b5ec7d4230ee5c999f3736e7907a04f",
+    "evidence/lexicon.txt": "2660534604ee7c3116c9ccf0ca2a18b50dc4187bd33703c84ed9598877195dad",
+    "evidence/markers.txt": "ba5f9207bc921bfac3f77cb5f8743fd4e7ae013da222df4a66390eaf7e1a3cef",
+    "evidence/particles.txt": "5b67a3e12d0f90b05ec888188258749e2841b81ee3dc495084eefebfe4324eb2",
     "lexicon/foreign_topics.txt": "d1685884afd1aafb5c7be07e222fedbd3a4ca1ccf3d96754dae90fdcb32a472f",
     "lexicon/mainland_hard.tsv": "11c8c4219b1f5c578b33183eeb93992f932d9ba47ce8ab6d7aea15089468cc69",
     "lexicon/mainland_soft.tsv": "1435fc2814454e2675fc4f76528abfa448a18e7e223254bad66ac73b409a2a18",
@@ -24,14 +29,11 @@
     "mainland_soft.tsv": 43,
     "moe_common.txt": 4808,
     "moe_exception.txt": 12,
-    "moe_rare.txt": 18356,
+    "moe_rare.txt": 18374,
     "moe_secondary.txt": 6343,
     "regional_hard.tsv": 19,
     "simplified_only.txt": 3785,
-    "taiwan_grammar.txt": 20,
-    "taiwan_lexicon.txt": 51,
-    "taiwan_markers.txt": 66,
-    "taiwan_particles.txt": 7,
+    "taiwan_evidence.tsv": 144,
     "variants_used_in_taiwan.txt": 16,
     "wenyan.txt": 4
   }

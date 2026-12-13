@@ -6,9 +6,8 @@ require "pathname"
 require "set"
 
 module TWFilter
-  # Reference tables. The bundled copy is the source of truth for behavior and is versioned
-  # with the gem; .dir replaces it wholesale and .overlay supplements it. Any deviation from
-  # the bundled copy changes what "Taiwanese Mandarin" means, so both are reported by .provenance.
+  # The bundled tables define behavior; .dir replaces them and .overlay supplements them.
+  # Either changes what "Taiwanese Mandarin" means, so .provenance records both.
   module Tables
     BUNDLED = Pathname(__dir__).join("data").freeze
     MANIFEST = "MANIFEST.json"
@@ -17,7 +16,7 @@ module TWFilter
     EXTENSIONS = %w[.txt .tsv].freeze
     OPERATION = /(?:#{Regexp.escape(ADD)}|#{Regexp.escape(REMOVE)})(?=\.[^.]+\z)/
 
-    # Row shape per table; unknown names default to :terms so user tables are accepted.
+    # Unknown table names default to :terms so user tables are accepted.
     SCHEMA = {
       "moe_common.txt" => :chars,
       "moe_secondary.txt" => :chars,
@@ -32,7 +31,8 @@ module TWFilter
       "mainland_hard.tsv" => :pairs,
       "mainland_soft.tsv" => :pairs,
       "mainland_exceptions.tsv" => :pairs,
-      "regional_hard.tsv" => :pairs
+      "regional_hard.tsv" => :pairs,
+      "taiwan_evidence.tsv" => :evidence
     }.freeze
 
     class << self
@@ -73,7 +73,6 @@ module TWFilter
         path.exist? ? JSON.parse(path.read).freeze : {}
       end
 
-      # Fingerprint of the effective tables, for recording alongside derived measurements.
       def provenance
         digest = Digest::SHA256.new
         names.each { |name| digest << name << rows(name).join("\n") }
@@ -83,7 +82,7 @@ module TWFilter
           dir: dir.to_s,
           overlay: overlay&.to_s,
           tables: names.length,
-          # 64 bits, sufficient to detect an accidental table change
+          # 64 bits is enough to detect an accidental table change.
           digest: digest.hexdigest[0, 16]
         }.freeze
       end
@@ -133,11 +132,20 @@ module TWFilter
           rows.find { |row| row.split("\t").length < 2 || row.start_with?("\t") }
         in :terms
           rows.find { |row| row.include?("\t") }
+        in :evidence
+          rows.find { |row| !evidence?(row.split("\t", -1)) }
         end
 
         return if offender.nil?
 
         raise InvalidTableError, "#{path}: expected #{shape}, got #{offender.inspect}"
+      end
+
+      def evidence?(fields)
+        fields.length == Evidence::COLUMNS &&
+          !fields[Evidence::TERM].empty? &&
+          %w[yes no].include?(fields[Evidence::INTRODUCED]) &&
+          fields[Evidence::RATIO].match?(/\A\d+(?:\.\d+)?\z/)
       end
     end
   end

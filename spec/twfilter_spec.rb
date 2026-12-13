@@ -53,6 +53,17 @@ RSpec.describe TWFilter do
       expect(rejections("佢哋唔知道發生咗咩事情呢。")).to(include(:cantonese))
     end
 
+    it "quotes the longest listed form that starts at a position" do
+      expect(
+        described_class
+          .examine("辦公室需要一臺新的打印機。")
+          .findings
+          .find { |entry| entry.code == :mainland }
+          .detail
+      )
+        .to(eq("打印機"))
+    end
+
     it "leaves Taiwanese legal and technical vocabulary alone" do
       %w[
         行政程序法所定之程序應由主管機關依職權進行
@@ -142,6 +153,17 @@ RSpec.describe TWFilter do
       )
         .to(eq("事兒"))
     end
+
+    it "quotes the caller's spelling of the form" do
+      expect(
+        described_class
+          .examine("他玩兒\u{E0100}得很開心cafe\u{0301}")
+          .findings
+          .find { |entry| entry.code == :erhua }
+          .detail
+      )
+        .to(eq("玩兒\u{E0100}"))
+    end
   end
 
   describe "mainland subject matter" do
@@ -156,6 +178,16 @@ RSpec.describe TWFilter do
       expect(described_class).not_to(
         be_keep("北京的天氣今天特別的寒冷。", policy: TWFilter::Policy.publishable)
       )
+    end
+
+    it "counts a topic only where it occurs outside an address" do
+      expect(TWFilter::Checks::Lexicon.topic?("臺北的天氣很好", "北京")).to(be(false))
+      expect(TWFilter::Checks::Lexicon.topic?("北京路的店", "北京")).to(be(false))
+      expect(TWFilter::Checks::Lexicon.topic?("北京路跟北京", "北京")).to(be(true))
+    end
+
+    it "counts only the addresses that the topic itself opens" do
+      expect(marks("北京的朋友搬到中山路了。")).to(include(:foreign_topic))
     end
 
     it "does not fire on ROC administrative vocabulary or Taipei addresses" do
@@ -176,6 +208,17 @@ RSpec.describe TWFilter do
       expect(report.reasons).to(eq(["literary_density: 13%"]))
     end
 
+    it "measures the density per Han character, and zero without Han" do
+      expect(TWFilter::Checks::Wenyan.density(TWFilter::Subject.new("吾矣好好"))).to(eq(0.5))
+      expect(TWFilter::Checks::Wenyan.density(TWFilter::Subject.new("LINE"))).to(eq(0.0))
+    end
+
+    it "reports the density as a whole percentage" do
+      expect(TWFilter::Checks::Wenyan.call(TWFilter::Subject.new("吾矣哉汝吾矣哉汝")).map(&:detail)).to(
+        eq(["100%"])
+      )
+    end
+
     it "admits modern prose with a single classical particle" do
       expect(codes("他在演講中引用了學而時習之不亦說乎這句話")).not_to(include(:literary_density))
       expect(codes("他說這件事就到此為止矣")).not_to(include(:literary_density))
@@ -184,21 +227,74 @@ RSpec.describe TWFilter do
 
   describe "positive evidence" do
     it "counts the 有 + V perfective without rejecting" do
-      report = described_class.examine("我昨天有去士林夜市吃鹹酥雞。")
+      report = described_class.examine("我昨天有看到他在士林夜市吃鹹酥雞。")
 
       expect(report).to(be_ok)
       expect(report.evidence).to(be > 0)
     end
 
     it "counts the 蛤 particle only apart from a Han neighbour" do
-      expect(TWFilter::Evidence.hits("文蛤與蛤蜊都是在地漁產")).not_to(include("蛤"))
-      expect(TWFilter::Evidence.hits("蛤？你剛剛說什麼")).to(include("蛤"))
+      expect(TWFilter::Evidence.hits("文蛤與蛤蜊都是在地漁產", dominance: 1.0)).not_to(include("蛤"))
+      expect(TWFilter::Evidence.hits("蛤？你剛剛說什麼", dominance: 1.0)).to(include("蛤"))
+      expect(TWFilter::Evidence.hits("我們搭捷運去行政院開會")).to(eq(%w[捷運 行政院]))
     end
 
     it "reports the rate per 100 Han characters and the institutions named" do
-      expect(TWFilter::Evidence.per_100("我昨天有去行政院")).to(eq(25.0))
+      expect(TWFilter::Evidence.per_100("我搭捷運去行政院")).to(eq(25.0))
       expect(TWFilter::Evidence.per_100("LINE Pay")).to(eq(0.0))
+      expect(TWFilter::Evidence.per_100("臺灣高雄", dominance: 2)).to(eq(50.0))
       expect(TWFilter::Evidence.markers("我昨天有去臺北的行政院")).to(eq(%w[臺北 行政院]))
+      expect(TWFilter::Evidence.hits("我昨天有去臺北的行政院")).to(eq(%w[行政院]))
+    end
+
+    it "selects the terms whose Taiwan dominance reaches the threshold" do
+      expect(TWFilter::Evidence.terms.length).to(eq(71))
+      expect(TWFilter::Evidence.terms(dominance: 2.0).length).to(eq(91))
+      expect(TWFilter::Evidence.terms(dominance: 3)).to(equal(TWFilter::Evidence.terms))
+      expect(TWFilter::Evidence.scanners).to(equal(TWFilter::Evidence.scanners(dominance: 3.0)))
+      expect(TWFilter::Evidence.count("臺灣", dominance: 2.106)).to(eq(1))
+      expect(TWFilter::Evidence.count("臺灣", dominance: 2.107)).to(eq(0))
+      expect(TWFilter.examine("這是臺灣的政策說明。").evidence).to(eq(0))
+      expect(
+        described_class
+          .examine("這是臺灣的政策說明。", policy: TWFilter::Policy.corpus.with(evidence_dominance: 2.0))
+          .evidence
+      )
+        .to(eq(1))
+    end
+
+    it "selects from any evidence table by the introduced flag and the written dominance" do
+      TWFilter::Tables.dir = Pathname(__dir__).join("fixtures")
+
+      expect(TWFilter::Evidence.terms).to(eq(%w[丁 庚 辛]))
+      expect(TWFilter::Evidence.terms(dominance: 2.998)).to(eq(%w[甲 丁 庚 辛]))
+      expect(TWFilter::Evidence.terms(dominance: 2.0)).to(eq(%w[甲 丁 壬 庚 辛]))
+      expect(TWFilter::Evidence.terms(dominance: 1.999)).to(eq(%w[甲 丁 戊 壬 庚 辛]))
+      expect(TWFilter::Evidence.terms(dominance: 1.0)).to(eq(%w[甲 丙 丁 戊 壬 己 庚 辛]))
+      expect(TWFilter::Evidence.markers("丁庚甲")).to(eq(%w[丁 庚]))
+    ensure
+      TWFilter::Tables.dir = nil
+    end
+
+    it "never counts a term the converter introduces, at any threshold" do
+      introduced = TWFilter::Evidence.statistics.select { |row| row[TWFilter::Evidence::INTRODUCED] == "yes" }
+
+      expect(introduced.length).to(eq(33))
+      expect(TWFilter::Evidence.terms(dominance: 1.0) & introduced.map(&:first)).to(be_empty)
+      expect(TWFilter::Evidence.count("伺服器跟筆記型電腦", dominance: 1.0)).to(eq(0))
+    end
+
+    it "rejects a dominance threshold below 1.0 or not a real number" do
+      [0.999, -1, Float::NAN, "3", nil, true, Complex(3, 0)].each do |value|
+        expect { TWFilter::Evidence.count("高雄", dominance: value) }.to(raise_error(ArgumentError), value.inspect)
+        expect { TWFilter::Policy.corpus.with(evidence_dominance: value) }.to(raise_error(ArgumentError), value.inspect)
+      end
+
+      expect(TWFilter::Evidence.threshold(1)).to(eq(1.0))
+      expect { TWFilter::Evidence.threshold("3") }.to(
+        raise_error(ArgumentError, "evidence dominance must be a number of at least 1.0, got \"3\"")
+      )
+      expect(TWFilter::Evidence.terms(dominance: Float::INFINITY)).to(be_empty)
     end
   end
 
@@ -222,6 +318,39 @@ RSpec.describe TWFilter do
       expect(report.reasons).to(eq(["simplified: 这个", "unlisted: 这个", "mainland: 信息"]))
       expect(report.codes).to(eq(%i[simplified unlisted mainland]))
     end
+
+    it "returns an array of findings from every check" do
+      [
+        TWFilter::Checks::Shape.call(TWFilter::Subject.new("")),
+        TWFilter::Checks::Erhua.call(TWFilter::Subject.new("這事兒辦得挺漂亮的呢")),
+        TWFilter::Checks::Wenyan.call(TWFilter::Subject.new("吾矣哉汝吾矣哉汝"))
+      ].each { |findings| expect(findings).to(contain_exactly(an_instance_of(TWFilter::Finding))) }
+    end
+
+    it "freezes the findings and every cached table it hands out" do
+      expect(described_class.examine("这个信息很重要").findings).to(be_frozen)
+      expect(TWFilter::Subject.new("cafe\u{0301}").text).to(be_frozen)
+      [
+        TWFilter::Tables.rows("wenyan.txt"),
+        TWFilter::Tables.pairs("mainland_hard.tsv"),
+        TWFilter::Tables.columns("mainland_hard.tsv"),
+        TWFilter::Tables.groups("mainland_exceptions.tsv"),
+        TWFilter::Tables.groups("mainland_exceptions.tsv").fetch("信息"),
+        TWFilter::Tables.manifest,
+        TWFilter::Tables.provenance,
+        TWFilter::Evidence.terms,
+        TWFilter::Evidence.scanners,
+        TWFilter::Checks::Lexicon.hard_terms,
+        TWFilter::Checks::Script.tiers
+      ].each { |value| expect(value).to(be_frozen) }
+    end
+  end
+
+  describe ".normalize and .sentences" do
+    it "pass their options through" do
+      expect(described_class.normalize("真的嗎？？？", collapse_repeats: false)).to(eq("真的嗎？？？"))
+      expect(described_class.sentences("他來了；我走了。", clause: false)).to(eq(["他來了；我走了。"]))
+    end
   end
 
   describe ".sentences" do
@@ -238,13 +367,22 @@ RSpec.describe TWFilter do
         eq([0, 1, nil])
       )
       expect(TWFilter::Checks::Script.tier("饕")).to(eq(1))
+      expect(TWFilter::Checks::Script.tier("\u{20BB7}")).to(be_nil)
+    end
+
+    it "takes the highest tier wherever it occurs and ignores characters that are not Han" do
+      expect(%w[饕餮散步 散步饕餮散步 散步abc abc].map { |text| described_class.tier(text) }).to(
+        eq([1, 1, 0, 0])
+      )
+      expect(described_class.tier(nil)).to(eq(0))
     end
   end
 
   describe ".provenance" do
     it "fingerprints the tables in use" do
-      expect(described_class.provenance).to(include(version: TWFilter::VERSION, tables: 21))
-      expect(described_class.provenance[:digest]).to(match(/\A[0-9a-f]{16}\z/))
+      expect(described_class.provenance).to(include(version: TWFilter::VERSION, tables: 18))
+      expect(described_class.provenance[:digest]).to(eq("945e46e2c4042173"))
+      expect(described_class.provenance).to(include(dir: TWFilter::Tables::BUNDLED.to_s, overlay: nil))
     end
   end
 end

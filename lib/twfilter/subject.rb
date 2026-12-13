@@ -1,9 +1,8 @@
 # frozen_string_literal: true
 
 module TWFilter
-  # The examined span. Checks run on the NFC form of the caller's text, so a CJK
-  # compatibility ideograph is judged as the unified character it stands for. Findings quote
-  # the caller's own spelling: each NFC character remembers the grapheme cluster it came from.
+  # Checks run on NFC, so a CJK compatibility ideograph is judged as its unified character.
+  # Findings quote the caller's spelling: each NFC character maps back to its source cluster.
   class Subject
     attr_reader :source, :text, :policy
 
@@ -60,7 +59,7 @@ module TWFilter
     end
 
     def quote(fragments, separator = "")
-      fragments.first(DETAIL_SAMPLE).map { |fragment| original(fragment) }.join(separator)
+      fragments.map { |fragment| original(fragment) }.uniq.first(DETAIL_SAMPLE).join(separator)
     end
   end
 end

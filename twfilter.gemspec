@@ -8,13 +8,14 @@ Gem::Specification.new do |spec|
   spec.authors = ["Den Patin 丁丹旭"]
   spec.email = "hi@dpat.in"
 
-  spec.summary = "Taiwanese Mandarin text filter: script inventory, orthography, lexical origin, punctuation"
+  spec.summary = "Taiwanese Mandarin text filter: script inventory, orthography, regional lexicon, punctuation"
   spec.description = <<~DESCRIPTION.tr("\n", " ").strip
-    Provenance analysis of Chinese text in pure Ruby: MOE character-chart tiering, OpenCC-derived
-    simplified round-trip detection, mainland traditional orthography, lexical origin markers
-    with collision masks, written-Cantonese characters, an erhua form list, literary
-    Chinese density, and positive Taiwan evidence over lexicon, particles, institutions and the
-    有 + V perfective. Punctuation normalization to 教育部《重訂標點符號手冊》 and sentence
+    Script, orthography and lexicon checks of Chinese text in pure Ruby: MOE character-chart
+    tiering, OpenCC-derived simplified round-trip detection, mainland traditional orthography,
+    lexical markers with collision masks, written-Cantonese characters, an erhua form list,
+    literary Chinese density, and positive Taiwan evidence over lexicon, particles, institutions and the
+    有 + V perfective, restricted to terms that OpenCC s2twp does not introduce and that are measurably
+    more frequent in Taiwanese than in mainland text. Punctuation normalization to 教育部《重訂標點符號手冊》 and sentence
     segmentation over terminator-closer classes. Every rejection is reported as a typed finding.
     No runtime dependencies, no native extensions, deterministic output.
   DESCRIPTION

@@ -17,13 +17,12 @@ module TWFilter
     :wenyan_min_hits,
     :wenyan_max_density,
     :block_tolerance,
-    :evidence_per_100
+    :evidence_per_100,
+    :evidence_dominance
   ) do
-    # Defaults impose no shape constraint. Literary-Chinese density fires only above 8 Han
-    # characters and 2 particle hits, since the ratio is unstable on shorter spans; 0.05 is
-    # the observed ceiling for modern prose quoting classical text. Block tolerance 0.0
-    # rejects a window on one failing member; 1.0 evidence per 100 sentences is the floor
-    # below which a window carries no Taiwan-specific signal.
+    # The wenyan ratio is unstable below 8 Han and 2 particle hits; 0.05 is the observed ceiling
+    # for modern prose quoting classical text. Block tolerance 0.0 rejects a window on one
+    # failing member; below 1.0 evidence per 100 sentences a window has no Taiwan signal.
     def initialize(
       han_range: (1..Float::INFINITY),
       min_han_ratio: 0.0,
@@ -37,8 +36,10 @@ module TWFilter
       wenyan_min_hits: 2,
       wenyan_max_density: 0.05,
       block_tolerance: 0.0,
-      evidence_per_100: 1.0
+      evidence_per_100: 1.0,
+      evidence_dominance: Evidence::DOMINANCE
     )
+      Evidence.threshold(evidence_dominance)
       super
     end
 

@@ -15,7 +15,7 @@ module TWFilter
 
         range = subject.policy.han_range
         unless range.cover?(subject.han)
-          code = subject.han < range.first ? :too_short : :too_long
+          code = !range.begin.nil? && subject.han < range.begin ? :too_short : :too_long
           findings << finding(code, subject.han.to_s)
         end
 

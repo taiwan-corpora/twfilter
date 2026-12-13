@@ -59,7 +59,7 @@ module TWFilter
         end
 
         # One union scan per table beats 200-odd substring searches; the exception mask then
-        # runs only for terms that actually matched.
+        # runs only on terms that matched.
         def union(name, terms) = unions[name] ||= Regexp.union(terms.sort_by { |term| -term.length })
 
         private

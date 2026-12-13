@@ -1,0 +1,77 @@
+{
+  "version": "1.0.0",
+  "tables": {
+    "admitted_uncharted.txt": {
+      "rows": 1,
+      "sha256": "e470587c3fee4b41766c06e2dbfd77ca6174f4e39795ac5ea305efd2ba7ddcf9"
+    },
+    "cantonese.txt": {
+      "rows": 17,
+      "sha256": "3f37b31e98f167cf860ab4068cdf0eaebb7702afccb8b3701dec72cf7223dc2f"
+    },
+    "converted_orthography.txt": {
+      "rows": 14,
+      "sha256": "073f87fffb5922f45a2b1af40deca536dddafc502cc73a87b05846d29b0ecc6d"
+    },
+    "erhua.txt": {
+      "rows": 3,
+      "sha256": "298b8ce4946a65b5dbc136cc333c79a2d39d6ecd67636f9780ab904694d758b9"
+    },
+    "erhua_headed.txt": {
+      "rows": 15,
+      "sha256": "d2a9f39ddb15e09ef18972befa12347d0c7d92fabaf28c5bbe7f21fbf288aa2d"
+    },
+    "foreign_topics.txt": {
+      "rows": 80,
+      "sha256": "d1685884afd1aafb5c7be07e222fedbd3a4ca1ccf3d96754dae90fdcb32a472f"
+    },
+    "mainland_exceptions.tsv": {
+      "rows": 20,
+      "sha256": "a7f1e37d0461ecf33f7c148daa5ae377e0da1915fa238cfdbddfbb3dc3d9fb77"
+    },
+    "mainland_hard.tsv": {
+      "rows": 144,
+      "sha256": "7be27dbf1356161db9957b645f0e45dcc31d75c35e72aeab6e5943ed984452ac"
+    },
+    "mainland_soft.tsv": {
+      "rows": 43,
+      "sha256": "63bde1e1c7e901c20979a55c278344b24ff4890a41ba4c717bdc4e0eedbe96d1"
+    },
+    "moe_common.txt": {
+      "rows": 4808,
+      "sha256": "1e052f87442c6fd97f12c23e1b966e8beb9222802539943409c8b12778104fcb"
+    },
+    "moe_exception.txt": {
+      "rows": 12,
+      "sha256": "9f9e62c0949845e6925c400b75d887a40b8bb0a6ef5e0d9596674033c4ba06fe"
+    },
+    "moe_rare.txt": {
+      "rows": 18374,
+      "sha256": "2a9ddfe66bb2f3827bedad89ebb19e963191d2a751d475b24ceced1f0615899d"
+    },
+    "moe_secondary.txt": {
+      "rows": 6343,
+      "sha256": "b57bce3314a4cdde1d8ac3de18f3a65e3319583b0dab9a35ad2c9f1da2d563ef"
+    },
+    "regional_hard.tsv": {
+      "rows": 19,
+      "sha256": "ab27602d5c653b048150f09359d3981d49c28c2cfb19fa6246409b65270b224f"
+    },
+    "simplified_only.txt": {
+      "rows": 3785,
+      "sha256": "3fe3435085f1a30635a209e47c248737a02c12a4fe555dd6a5e79932ab477868"
+    },
+    "taiwan_evidence.tsv": {
+      "rows": 144,
+      "sha256": "222d69aa88c1bd00438f2e85f4a905a19a71bd6e4b6b2fee81ef447667fd897b"
+    },
+    "variants_used_in_taiwan.txt": {
+      "rows": 16,
+      "sha256": "17ddc25d887834f44faa1173c61219066b708849cd56bdaa30d4be4f2d5fc9a9"
+    },
+    "wenyan.txt": {
+      "rows": 4,
+      "sha256": "6e554eab92ef5eabaa51958c6ae94744b5339c7a63d2865080b1587483ac9126"
+    }
+  }
+}

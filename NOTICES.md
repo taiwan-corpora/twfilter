@@ -1,18 +1,20 @@
 # Notices
 
-The code in this gem is MIT. The reference tables under `lib/twfilter/data/` are not all
-mine. This file records the provenance and terms of each. **Every table may be used in
+The code of the gem and of the Python package is MIT. The reference tables, under
+`lib/twfilter/data/` in the gem and `twfilter/data/` in the Python package, are not all mine.
+This file records the provenance and terms of each. **Every table may be used in
 commercial products**, subject to the attribution stated below.
 
 ## Table provenance
 
-| Table                                                 | Source                                                                                                      | Terms                        |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| `moe_common.txt`, `moe_secondary.txt`, `moe_rare.txt` | 全字庫 CNS 11643, field `CNS_source`, entries marked 常用國字標準字體表 / 次常用國字標準字體表 / 罕用字體表 | OGDL v1.0                    |
-| `moe_exception.txt`                                   | Characters occurring as headwords in the MOE dictionaries but in none of the three charts                   | Factual inventory; see below |
-| `simplified_only.txt`                                 | Computed from OpenCC `STCharacters` ∖ `TSCharacters`                                                        | Apache-2.0                   |
-| `mainland_hard.tsv`, `mainland_soft.tsv`              | Candidate pairs from OpenCC `TWPhrases` and from hand curation; retention and banding computed by me        | Apache-2.0                   |
-| all other tables                                      | Authored by me                                                                                              | MIT                          |
+| Table                                                 | Source                                                                                                                                                                     | Terms                        |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `moe_common.txt`, `moe_secondary.txt`, `moe_rare.txt` | 全字庫 CNS 11643, field `CNS_source`, entries marked 常用國字標準字體表 / 次常用國字標準字體表 / 罕用字體表; `moe_rare.txt` also lists the NFC form of 18 chart characters | OGDL v1.0                    |
+| `moe_exception.txt`                                   | Characters occurring as headwords in the MOE dictionaries but in none of the three charts                                                                                  | Factual inventory; see below |
+| `simplified_only.txt`                                 | Computed from OpenCC `STCharacters` ∖ `TSCharacters`                                                                                                                       | Apache-2.0                   |
+| `mainland_hard.tsv`, `mainland_soft.tsv`              | Candidate pairs from OpenCC `TWPhrases` and from hand curation; retention and banding computed by me                                                                       | Apache-2.0                   |
+| `taiwan_evidence.tsv`                                 | Terms authored by me; counts computed by me over HPLT 3.0 sentences (see below)                                                                                            | MIT                          |
+| all other tables                                      | Authored by me                                                                                                                                                             | MIT                          |
 
 ## OGDL v1.0 — 政府資料開放授權條款 第1版
 
@@ -73,16 +75,22 @@ themselves.
 
 `variants_used_in_taiwan.txt`, `admitted_uncharted.txt`, `converted_orthography.txt`,
 `cantonese.txt`, `wenyan.txt`, `mainland_exceptions.tsv`, `regional_hard.tsv`,
-`foreign_topics.txt`, `taiwan_markers.txt`, `taiwan_lexicon.txt`, `taiwan_particles.txt`,
-`taiwan_grammar.txt`, `erhua.txt`, `erhua_headed.txt` — MIT, same as the code.
+`foreign_topics.txt`, `taiwan_evidence.tsv`, `erhua.txt`, `erhua_headed.txt` — MIT, same as
+the code.
 
 These are word lists. Individual words are not copyrightable; the selection and arrangement
 are mine and are released under MIT.
 
+The counts in `taiwan_evidence.tsv` are numbers of occurrences of each term, and of sentences,
+in three sets of sentences drawn from HPLT 3.0 (`cmn_Hant` on `.tw` hosts, `cmn_Hans` on `.cn`
+hosts, and the latter converted by OpenCC 1.4.2 `s2twp`; HPLT packaging CC0 1.0). HPLT is built
+from Internet Archive and Common Crawl crawls and states that it owns none of the underlying
+text. The table holds 144 terms and their counts: no sentence, document, URL or host name.
+
 ## Build inputs in the repository
 
 `tools/input/` holds the inputs from which `tools/build_tables.rb` derives the tables. It is
-part of the source repository, not of the packaged gem.
+part of the source repository, not of the packaged gem or the Python package.
 
 - `tools/input/moe/*.json` — the three chart lists, OGDL v1.0, attribution as above, and the 12
   exception characters, a factual inventory as described above.
@@ -90,10 +98,12 @@ part of the source repository, not of the packaged gem.
   Apache-2.0, attribution as above.
 - `tools/input/lexicon/*` — the 0.1.0 lexical tables, under the terms of the tables they
   produce.
+- `tools/input/evidence/*` — the curated evidence terms and their counts, MIT, as
+  `taiwan_evidence.tsv`.
 
 ## What a consumer must do
 
-Shipping this gem in a commercial product requires reproducing two attribution strings —
+Shipping the gem or the Python package in a commercial product requires reproducing two attribution strings —
 全字庫 and OpenCC — somewhere a user can reach, and including `licenses/APACHE-2.0.txt`.
 `NOTICES.md` satisfies both if shipped as is.
 
@@ -102,5 +112,5 @@ build. No table carries a NonCommercial, ShareAlike or copyleft term.
 
 ## Downstream output
 
-Verdicts, findings and counts produced by this gem are yours. They are measurements over
+Verdicts, findings and counts produced by twfilter are yours. They are measurements over
 your input, not derivatives of these tables.
